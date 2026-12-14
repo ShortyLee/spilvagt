@@ -35,7 +35,7 @@ have administratorkontoen og installere Spilvagt med den. Så kan programmet ikk
 
 - **Alt kører på din egen computer.** Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen.
 - Det eneste, der sendes over internettet, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes.
-- Én gang om dagen tjekker Spilvagt GitHub for en ny version. Der sendes intet om dig med.
+- Én gang i timen tjekker Spilvagt GitHub for en ny version. Der sendes intet om dig med.
 - Loggen over blokeringer ligger kun på din computer.
 
 ## Har du brug for hjælp?
