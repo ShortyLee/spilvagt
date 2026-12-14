@@ -53,6 +53,8 @@
   .besked.fejl { display: block; background: rgba(255, 90, 95, .1); border: 1px solid rgba(255, 90, 95, .4); color: #ffc2c4; }
   .besked.ok { display: block; background: rgba(46, 204, 113, .1); border: 1px solid rgba(46, 204, 113, .4); color: #b5f2cd; }
   .info { font-size: 14px; color: var(--daempet); margin-top: 14px; }
+  .spamtip { background: rgba(245, 166, 35, .1); border: 1px solid rgba(245, 166, 35, .4); color: #ffe2b3;
+    border-radius: 10px; padding: 12px 14px; margin: -8px 0 20px; font-size: 15px; }
   .vis { display: none; }
   .vis.aktiv { display: block; }
   /* min konto */
@@ -117,7 +119,9 @@
   <!-- BEKRÆFT E-MAIL -->
   <section class="vis" id="v-bekraeft">
     <h1>Bekræft din e-mail</h1>
-    <p class="under">Vi har sendt en kode på 6 cifre til <b id="b-email"></b>. Tjek også spam-mappen.</p>
+    <p class="under">Vi har sendt en kode på 6 cifre til <b id="b-email"></b>.</p>
+    <p class="spamtip"><b>Kan du ikke finde mailen?</b> Kig i <b>spam / uønsket post</b>. Den kommer fra
+      <b>Gamexclude@outlook.com</b>. Markér den gerne som "Ikke spam", så kommer licenskoden i indbakken senere.</p>
     <form class="kort" data-handling="bekraeft">
       <label for="b-kode">Kode fra mailen</label>
       <input id="b-kode" name="kode" class="kodefelt" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
@@ -142,6 +146,7 @@
   <section class="vis" id="v-nulstil">
     <h1>Vælg ny adgangskode</h1>
     <p class="under">Har kontoen <b id="n-email"></b>, er der sendt en kode til den.</p>
+    <p class="spamtip"><b>Kan du ikke finde mailen?</b> Kig i <b>spam / uønsket post</b>. Den kommer fra <b>Gamexclude@outlook.com</b>.</p>
     <form class="kort" data-handling="nulstil">
       <label for="n-kode">Kode fra mailen</label>
       <input id="n-kode" name="kode" class="kodefelt" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
