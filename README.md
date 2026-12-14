@@ -5,7 +5,8 @@ Programmet holder øje med skærmen og lukker gambling-sider og -apps, så snart
 
 ## Download
 
-👉 **[Hent den nyeste version her](../../releases/latest)** (filen `Spilvagt-Setup.exe`)
+👉 **[Hent Spilvagt-Setup.exe](https://github.com/ShortyLee/spilvagt/releases/latest/download/Spilvagt-Setup.exe)**
+(eller se [alle versioner](https://github.com/ShortyLee/spilvagt/releases))
 
 Kræver Windows 10 eller 11.
 
