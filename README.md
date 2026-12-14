@@ -29,11 +29,13 @@ have administratorkontoen og installere Spilvagt med den. Så kan programmet ikk
 - Du kan selv tilføje ord, og vælge hvor følsom den skal være
 - Pause, afslutning og svækkelse af indstillinger kræver adgangskoden
 - Starter automatisk med Windows og genstarter sig selv, hvis den bliver lukket
+- Opdaterer sig selv: nye versioner hentes og installeres automatisk (fra version 1.1.0)
 
 ## Privatliv
 
 - **Alt kører på din egen computer.** Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen.
 - Det eneste, der sendes over internettet, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes.
+- Én gang om dagen tjekker Spilvagt GitHub for en ny version. Der sendes intet om dig med.
 - Loggen over blokeringer ligger kun på din computer.
 
 ## Har du brug for hjælp?
