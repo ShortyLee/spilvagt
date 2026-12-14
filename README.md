@@ -30,6 +30,7 @@ have administratorkontoen og installere Spilvagt med den. Så kan programmet ikk
 - Pause, afslutning og svækkelse af indstillinger kræver adgangskoden
 - Starter automatisk med Windows og genstarter sig selv, hvis den bliver lukket
 - Opdaterer sig selv: nye versioner hentes og installeres automatisk (fra version 1.1.0)
+- Mørkt eller lyst tema, og 26 sprog: dansk plus verdens 25 mest talte sprog (under **Indstillinger**)
 
 ## Privatliv
 
