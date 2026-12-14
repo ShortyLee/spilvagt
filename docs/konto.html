@@ -89,6 +89,9 @@
   .felter label { margin-top: 0; }
   .felter button { width: auto; margin-top: 0; }
   .adminkort { border-color: rgba(224, 36, 44, .45); }
+  .farezone { border-color: rgba(255, 90, 95, .35); }
+  button.fare { background: #8f1d22; width: auto; margin-top: 0; }
+  button.fare:hover { background: #b3242b; }
   .kort h2, .kort .detalje, .tabel td { overflow-wrap: anywhere; }
   @media (max-width: 640px) { .to { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
 </style>
@@ -553,8 +556,23 @@
             knap("Send på e-mail", "send"),
             l.status === "spaerret" ? knap("Åbn igen", "unrevoke") : knap("Spær", "revoke", null, `Spær ${l.kode}? Appen holder op med at beskytte, når den tjekker licensen næste gang.`),
             knap("Nulstil computere", "reset", null, "Nulstil computerne? Så kan koden aktiveres på nye computere."),
-            l.udloeb ? dage : null, l.udloeb ? forlaeng : null)));
+            l.udloeb ? dage : null, l.udloeb ? forlaeng : null,
+            knap("Slet licens", "delete", null, `Slet ${l.kode} permanent? Det kan ikke fortrydes. `
+              + "Computere med koden holder op med at beskytte, når licensen tjekkes næste gang.", true))));
     });
+
+    // Slet konto: kræver at e-mailen skrives (et klik er for let at komme til)
+    const sletEmail = el("input", { type: "email", placeholder: k.email, autocomplete: "off" });
+    const sletKnap = el("button", { type: "button", className: "fare" }, "Slet konto permanent");
+    sletKnap.onclick = async () => {
+      if (sletEmail.value.trim().toLowerCase() !== k.email) return besked("Skriv kontoens e-mail præcist for at bekræfte.");
+      if (!confirm(`Slet ${k.email} med alle licenser? Det kan ikke fortrydes.`)) return;
+      const svar = await adminKald("admin-handling", { handling: "slet_konto", id, bekraeft_email: sletEmail.value });
+      if (!svar) return;
+      if (!svar.ok) return besked(svar.besked || fejltekst(svar));
+      gaaTil("admin");
+      besked(svar.besked, true);
+    };
 
     const log = svar.log.map(h => el("tr", null, el("td", { className: "daempet", style: "white-space:nowrap" }, dato(h.tid, 1)),
       el("td", null, h.tekst), el("td", { className: "daempet" }, h.detalje)));
@@ -571,7 +589,12 @@
         licenser.length ? el("div", null, ...licenser) : el("p", { className: "info" }, "Ingen licenser endnu.")),
       el("div", { className: "kort", style: "margin-top:16px" }, el("h3", { style: "margin:0 0 10px" }, "Log for kontoen"),
         log.length ? tabel(["Tid", "Hændelse", "Detaljer"], log) : el("p", { className: "info" }, "Ingen hændelser.")),
-      el("p", { className: "info" }, "Sletning af konti kan kun gøres i adminpanelet på PC'en."));
+      el("div", { className: "kort farezone", style: "margin-top:16px" },
+        el("h3", { style: "margin:0 0 6px" }, "Slet konto"),
+        el("p", { className: "info", style: "margin:0 0 12px" },
+          "Sletter kontoen, alle dens licenser og computere permanent (fx ved en GDPR-anmodning). Loggen bevares. "
+          + "Skriv kontoens e-mail for at bekræfte."),
+        el("div", { className: "felter" }, el("div", null, sletEmail), sletKnap)));
   }
 
   async function adminLog(q) {
