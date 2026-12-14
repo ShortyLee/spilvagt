@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min konto – Gamexc</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%232ecc71'/%3E%3Cpath d='M18 34l10 10 19-22' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0f0f14; --kort: #17171f; --kant: #262632; --input: #101017;
+    --tekst: #f2f2f5; --daempet: #9a9aa8; --accent: #e0242c; --accent2: #ff3d45;
+    --groen: #2ecc71; --orange: #f5a623; --roed: #ff5a5f; --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--tekst);
+    background: radial-gradient(900px 420px at 50% -10%, #4a0d12 0%, transparent 65%), var(--bg);
+    font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent2); }
+  header { border-bottom: 1px solid var(--kant); background: rgba(15, 15, 20, .8); }
+  header .ramme { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .ramme { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header img { height: 46px; width: auto; display: block; }
+  header a.tilbage { color: var(--daempet); text-decoration: none; font-size: 15px; }
+  header a.tilbage:hover { color: var(--tekst); }
+  main { max-width: 460px; margin: 48px auto 80px; padding: 0 20px; }
+  main.bred { max-width: 760px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .under { color: var(--daempet); margin: 0 0 24px; }
+  .kort { background: var(--kort); border: 1px solid var(--kant); border-radius: var(--r); padding: 26px; }
+  label { display: block; font-size: 14px; color: var(--daempet); margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input {
+    width: 100%; background: var(--input); color: var(--tekst); border: 1px solid var(--kant);
+    border-radius: 10px; padding: 12px 14px; font: inherit;
+  }
+  input:focus { outline: 2px solid rgba(224, 36, 44, .55); border-color: transparent; }
+  input.kodefelt { font-size: 26px; letter-spacing: .5em; text-align: center; font-family: Consolas, monospace; }
+  button, .knap {
+    display: inline-flex; justify-content: center; align-items: center; gap: 8px; width: 100%;
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 13px 20px; margin-top: 20px;
+    font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; transition: background .15s;
+  }
+  button:hover, .knap:hover { background: var(--accent2); }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.sek, .knap.sek { background: #24242f; }
+  button.sek:hover, .knap.sek:hover { background: #30303e; }
+  button.lille { width: auto; padding: 8px 14px; margin: 0; font-size: 14px; }
+  .links { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 15px; flex-wrap: wrap; }
+  .besked { border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 15px; display: none; }
+  .besked.fejl { display: block; background: rgba(255, 90, 95, .1); border: 1px solid rgba(255, 90, 95, .4); color: #ffc2c4; }
+  .besked.ok { display: block; background: rgba(46, 204, 113, .1); border: 1px solid rgba(46, 204, 113, .4); color: #b5f2cd; }
+  .info { font-size: 14px; color: var(--daempet); margin-top: 14px; }
+  .vis { display: none; }
+  .vis.aktiv { display: block; }
+  /* min konto */
+  .topkonto { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .licens { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; padding: 18px 0; border-top: 1px solid var(--kant); }
+  .licens:first-of-type { border-top: 0; padding-top: 4px; }
+  .licens .kode { font-family: Consolas, monospace; font-size: 20px; letter-spacing: .05em; }
+  .licens .detalje { grid-column: 1 / -1; color: var(--daempet); font-size: 14px; }
+  .pille { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 10px; vertical-align: middle; letter-spacing: .02em; }
+  .pille.aktiv { background: rgba(46, 204, 113, .15); color: var(--groen); }
+  .pille.udloebet { background: rgba(245, 166, 35, .15); color: var(--orange); }
+  .pille.spaerret { background: rgba(255, 90, 95, .15); color: var(--roed); }
+  .trin { margin: 0; padding-left: 20px; color: var(--daempet); }
+  .trin li { margin: 6px 0; }
+  .to { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 640px) { .to { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="ramme">
+    <a href="index.html"><img src="billeder/logo-lille.png" width="320" height="141" alt="Gamexc – Stop gambling"></a>
+    <a class="tilbage" href="index.html">← Til forsiden</a>
+  </div>
+</header>
+
+<main id="main">
+  <div id="besked" class="besked" role="alert"></div>
+
+  <!-- LOG IND -->
+  <section class="vis" id="v-login">
+    <h1>Log ind</h1>
+    <p class="under">Brug den samme konto på hjemmesiden og i appen.</p>
+    <form class="kort" data-handling="login">
+      <label for="l-email">E-mail</label>
+      <input id="l-email" name="email" type="email" autocomplete="username" required>
+      <label for="l-kode">Adgangskode</label>
+      <input id="l-kode" name="adgangskode" type="password" autocomplete="current-password" required>
+      <button>Log ind</button>
+      <div class="links"><a href="#opret">Opret konto</a><a href="#glemt">Glemt adgangskode?</a></div>
+    </form>
+  </section>
+
+  <!-- OPRET -->
+  <section class="vis" id="v-opret">
+    <h1>Opret konto</h1>
+    <p class="under">Din licenskode bliver sendt til den e-mail, du opretter kontoen med.</p>
+    <form class="kort" data-handling="opret">
+      <label for="o-navn">Navn</label>
+      <input id="o-navn" name="navn" autocomplete="name" maxlength="100">
+      <label for="o-email">E-mail</label>
+      <input id="o-email" name="email" type="email" autocomplete="email" required>
+      <label for="o-kode">Adgangskode (mindst 8 tegn)</label>
+      <input id="o-kode" name="adgangskode" type="password" autocomplete="new-password" minlength="8" required>
+      <button>Opret konto</button>
+      <p class="info">Vi sender en kode til din e-mail for at bekræfte, at den er din.
+        Din adgangskode gemmes aldrig som tekst.</p>
+      <div class="links"><span></span><a href="#login">Har du allerede en konto? Log ind</a></div>
+    </form>
+  </section>
+
+  <!-- BEKRÆFT E-MAIL -->
+  <section class="vis" id="v-bekraeft">
+    <h1>Bekræft din e-mail</h1>
+    <p class="under">Vi har sendt en kode på 6 cifre til <b id="b-email"></b>. Tjek også spam-mappen.</p>
+    <form class="kort" data-handling="bekraeft">
+      <label for="b-kode">Kode fra mailen</label>
+      <input id="b-kode" name="kode" class="kodefelt" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <button>Bekræft</button>
+      <div class="links"><a href="#" id="send-igen">Send koden igen</a><a href="#login">Til log ind</a></div>
+    </form>
+  </section>
+
+  <!-- GLEMT -->
+  <section class="vis" id="v-glemt">
+    <h1>Glemt adgangskode</h1>
+    <p class="under">Skriv din e-mail, så sender vi en kode, du kan vælge en ny adgangskode med.</p>
+    <form class="kort" data-handling="glemt">
+      <label for="g-email">E-mail</label>
+      <input id="g-email" name="email" type="email" autocomplete="email" required>
+      <button>Send kode</button>
+      <div class="links"><span></span><a href="#login">Til log ind</a></div>
+    </form>
+  </section>
+
+  <!-- NULSTIL -->
+  <section class="vis" id="v-nulstil">
+    <h1>Vælg ny adgangskode</h1>
+    <p class="under">Har kontoen <b id="n-email"></b>, er der sendt en kode til den.</p>
+    <form class="kort" data-handling="nulstil">
+      <label for="n-kode">Kode fra mailen</label>
+      <input id="n-kode" name="kode" class="kodefelt" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <label for="n-ny">Ny adgangskode (mindst 8 tegn)</label>
+      <input id="n-ny" name="adgangskode" type="password" autocomplete="new-password" minlength="8" required>
+      <button>Gem ny adgangskode</button>
+      <div class="links"><span></span><a href="#login">Til log ind</a></div>
+    </form>
+  </section>
+
+  <!-- MIN KONTO -->
+  <section class="vis" id="v-konto">
+    <div class="topkonto">
+      <div>
+        <h1 id="k-navn">Min konto</h1>
+        <p class="under" style="margin:0" id="k-email"></p>
+      </div>
+      <button class="sek lille" id="logud">Log ud</button>
+    </div>
+    <div class="kort">
+      <h2 style="margin:0 0 6px;font-size:20px">Licenser</h2>
+      <div id="k-licenser"></div>
+    </div>
+    <div class="kort" style="margin-top:16px">
+      <h2 style="margin:0 0 10px;font-size:20px">Sådan bruger du Gamexc</h2>
+      <ol class="trin">
+        <li>Hent og installer Gamexc.</li>
+        <li>Log ind i appen med denne konto. Har du en licens, bliver den aktiveret af sig selv.</li>
+        <li>Lad en person, du stoler på, vælge adgangskoden under <em>Beskyttelse</em>.</li>
+      </ol>
+      <div class="to">
+        <a class="knap" style="margin:0" href="https://github.com/ShortyLee/spilvagt/releases/latest/download/Gamexc-Setup.exe">Hent Gamexc til Windows</a>
+        <a class="knap sek" style="margin:0" href="index.html#hjaelp">Brug for hjælp?</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Licensserverens offentlige adresse. På din egen computer (127.0.0.1) bruges en lokal testserver.
+  const API = (location.hostname === "127.0.0.1" || location.hostname === "localhost")
+    ? "http://127.0.0.1:18765" : "https://retiring-twirl-carless.ngrok-free.dev";
+  const LAGER = "gamexc_token";
+
+  const FEJL = {
+    forkert: "Forkert e-mail eller adgangskode.",
+    ikke_bekraeftet: "Du skal bekræfte din e-mail først. Vi har sendt en ny kode.",
+    findes: "Der findes allerede en konto med den e-mail. Log ind, eller brug 'Glemt adgangskode'.",
+    ugyldig_email: "Det ligner ikke en gyldig e-mail.",
+    kode_for_kort: "Adgangskoden skal være mindst 8 tegn.",
+    forkert_kode: "Koden passer ikke. Tjek mailen og prøv igen.",
+    kode_udloebet: "Koden er udløbet eller brugt for mange gange. Bed om en ny.",
+    allerede_bekraeftet: "Din e-mail er allerede bekræftet. Du kan logge ind.",
+    for_mange_forsoeg: "For mange forsøg. Vent lidt, og prøv igen.",
+    ikke_logget_ind: "Du er blevet logget ud. Log ind igen.",
+    serverfejl: "Der skete en fejl på serveren. Prøv igen om lidt.",
+  };
+  const STATUS = { aktiv: "Aktiv", udloebet: "Udløbet", spaerret: "Spærret" };
+
+  let email = sessionStorage.getItem("gamexc_email") || "";
+
+  async function kald(sti, data) {
+    let r;
+    try {
+      r = await fetch(API + "/api/konto/" + sti, {
+        method: "POST",
+        // ngrok-headeren springer ngroks advarselsside over
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+        body: JSON.stringify(data),
+      });
+    } catch (e) {
+      return { ok: false, fejl: "_net" };
+    }
+    try { return await r.json(); } catch (e) { return { ok: false, fejl: "_net" }; }
+  }
+
+  function besked(tekst, ok) {
+    const b = document.getElementById("besked");
+    b.textContent = tekst || "";
+    b.className = "besked" + (tekst ? (ok ? " ok" : " fejl") : "");
+  }
+  function fejltekst(svar) {
+    if (svar.fejl === "_net") return "Kunne ikke få forbindelse til Gamexc-serveren. Prøv igen om lidt.";
+    return FEJL[svar.fejl] || "Noget gik galt. Prøv igen.";
+  }
+
+  function vis(navn) {
+    document.querySelectorAll(".vis").forEach(s => s.classList.toggle("aktiv", s.id === "v-" + navn));
+    document.getElementById("main").classList.toggle("bred", navn === "konto");
+    document.getElementById("b-email").textContent = email;
+    document.getElementById("n-email").textContent = email;
+    const foerste = document.querySelector("#v-" + navn + " input");
+    if (foerste && !foerste.value) foerste.focus();
+  }
+
+  // Skift side uden at udløse hashchange (så en besked, der lige er vist, bliver stående)
+  function gaaTil(navn) {
+    history.pushState(null, "", "#" + navn);
+    navn === "konto" ? visKonto() : vis(navn);
+  }
+
+  function logget_ind(token) {
+    localStorage.setItem(LAGER, token);
+    gaaTil("konto");
+  }
+
+  async function visKonto() {
+    const token = localStorage.getItem(LAGER);
+    if (!token) return vis("login");
+    vis("konto");
+    const svar = await kald("mig", { token });
+    if (!svar.ok) {
+      if (svar.fejl === "ikke_logget_ind") localStorage.removeItem(LAGER);
+      besked(fejltekst(svar));
+      return svar.fejl === "ikke_logget_ind" ? vis("login") : null;
+    }
+    document.getElementById("k-navn").textContent = svar.navn ? "Hej " + svar.navn : "Min konto";
+    document.getElementById("k-email").textContent = svar.email;
+    const boks = document.getElementById("k-licenser");
+    boks.replaceChildren();
+    if (!svar.licenser.length) {
+      const p = document.createElement("p");
+      p.className = "info";
+      p.style.margin = "0";
+      p.textContent = "Du har ingen licens endnu. Når du har købt Gamexc, kommer licenskoden her og på din e-mail.";
+      boks.append(p);
+    }
+    for (const l of svar.licenser) {
+      const raekke = document.createElement("div");
+      raekke.className = "licens";
+      const kode = document.createElement("div");
+      const k = document.createElement("span");
+      k.className = "kode";
+      k.textContent = l.kode;
+      const pille = document.createElement("span");
+      pille.className = "pille " + l.status;
+      pille.textContent = STATUS[l.status] || l.status;
+      kode.append(k, pille);
+      const kopier = document.createElement("button");
+      kopier.className = "sek lille";
+      kopier.type = "button";
+      kopier.textContent = "Kopiér";
+      kopier.onclick = async () => {
+        try { await navigator.clipboard.writeText(l.kode); kopier.textContent = "Kopieret"; } catch (e) {}
+        setTimeout(() => (kopier.textContent = "Kopiér"), 1500);
+      };
+      const detalje = document.createElement("div");
+      detalje.className = "detalje";
+      const udloeb = l.udloeb ? "Gyldig til " + new Date(l.udloeb * 1000).toLocaleDateString("da-DK") : "Udløber aldrig";
+      detalje.textContent = `${udloeb} · Bruges på ${l.enheder} af ${l.max_enheder} computer${l.max_enheder === 1 ? "" : "e"}`;
+      raekke.append(kode, kopier, detalje);
+      boks.append(raekke);
+    }
+  }
+
+  const handlinger = {
+    async login(d) {
+      email = d.email.trim();
+      const svar = await kald("login", { email, adgangskode: d.adgangskode, kilde: "web" });
+      if (svar.ok) return logget_ind(svar.token);
+      if (svar.fejl === "ikke_bekraeftet") {
+        await kald("send-kode", { email });
+        sessionStorage.setItem("gamexc_email", email);
+        gaaTil("bekraeft");
+      }
+      besked(fejltekst(svar));
+    },
+    async opret(d) {
+      email = d.email.trim();
+      const svar = await kald("opret", { email, navn: d.navn.trim(), adgangskode: d.adgangskode });
+      if (!svar.ok) return besked(fejltekst(svar));
+      sessionStorage.setItem("gamexc_email", email);
+      gaaTil("bekraeft");
+      besked("Kontoen er oprettet. Skriv koden fra mailen herunder.", true);
+    },
+    async bekraeft(d) {
+      const svar = await kald("bekraeft", { email, kode: d.kode });
+      if (svar.ok) { besked("Din e-mail er bekræftet. Velkommen!", true); return logget_ind(svar.token); }
+      besked(fejltekst(svar));
+    },
+    async glemt(d) {
+      email = d.email.trim();
+      const svar = await kald("glemt", { email });
+      if (!svar.ok) return besked(fejltekst(svar));
+      sessionStorage.setItem("gamexc_email", email);
+      gaaTil("nulstil");
+    },
+    async nulstil(d) {
+      const svar = await kald("nulstil", { email, kode: d.kode, adgangskode: d.adgangskode });
+      if (svar.ok) { besked("Din nye adgangskode er gemt.", true); return logget_ind(svar.token); }
+      besked(fejltekst(svar));
+    },
+  };
+
+  document.querySelectorAll("form[data-handling]").forEach(f => f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const knap = f.querySelector("button");
+    knap.disabled = true;
+    besked("");
+    try { await handlinger[f.dataset.handling](Object.fromEntries(new FormData(f))); }
+    finally { knap.disabled = false; }
+  }));
+
+  document.getElementById("send-igen").addEventListener("click", async ev => {
+    ev.preventDefault();
+    const svar = await kald("send-kode", { email });
+    svar.ok ? besked("Vi har sendt en ny kode.", true) : besked(fejltekst(svar));
+  });
+
+  document.getElementById("logud").addEventListener("click", async () => {
+    const token = localStorage.getItem(LAGER);
+    localStorage.removeItem(LAGER);
+    if (token) await kald("logud", { token });
+    besked("Du er logget ud.", true);
+    gaaTil("login");
+  });
+
+  function rute() {
+    const h = location.hash.slice(1);
+    if (["opret", "glemt", "login"].includes(h)) return vis(h);
+    if ((h === "bekraeft" || h === "nulstil") && email) return vis(h);
+    visKonto();
+  }
+  window.addEventListener("hashchange", () => { besked(""); rute(); });
+  window.addEventListener("popstate", () => { besked(""); rute(); });  // Tilbage-knappen efter gaaTil
+  rute();
+</script>
+</body>
+</html>
