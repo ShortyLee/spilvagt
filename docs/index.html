@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spilvagt – hold gambling væk fra din computer</title>
+<meta name="description" content="Spilvagt holder øje med skærmen på din Windows-computer og lukker gambling-sider og -apps, så snart de dukker op.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%232ecc71'/%3E%3Cpath d='M18 34l10 10 19-22' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0f0f14; --bg2: #0b0b0f; --kort: #17171f; --kant: #262632;
+    --tekst: #f2f2f5; --daempet: #9a9aa8; --accent: #6c5ce7; --accent2: #7d6ff0;
+    --groen: #2ecc71; --orange: #f5a623; --hero: #2b2366;
+    --bredde: 1080px; --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--tekst);
+    font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent2); }
+  img { max-width: 100%; height: auto; display: block; }
+  .ramme { max-width: var(--bredde); margin: 0 auto; padding: 0 24px; }
+
+  /* top */
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15, 15, 20, .82); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--kant);
+  }
+  header.top .ramme { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--tekst); text-decoration: none; }
+  .logo svg { width: 28px; height: 28px; }
+  nav.menu { display: flex; gap: 22px; margin-left: auto; }
+  nav.menu a { color: var(--daempet); text-decoration: none; font-size: 15px; }
+  nav.menu a:hover { color: var(--tekst); }
+  .knap {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    padding: 12px 22px; border-radius: 10px; transition: background .15s, transform .15s;
+  }
+  .knap:hover { background: var(--accent2); transform: translateY(-1px); }
+  .knap.lille { padding: 8px 16px; font-size: 15px; }
+  .knap.stor { padding: 16px 28px; font-size: 18px; }
+  .knap svg { width: 20px; height: 20px; }
+
+  /* hero */
+  .hero {
+    background: radial-gradient(1000px 500px at 80% -10%, #3a2f8a 0%, transparent 60%),
+                linear-gradient(180deg, var(--hero) 0%, var(--bg) 100%);
+    padding: 80px 0 40px; overflow: hidden;
+  }
+  .hero .ramme { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+  .pille {
+    display: inline-block; background: rgba(108, 92, 231, .25); color: #cfc8ff;
+    border: 1px solid rgba(125, 111, 240, .5); border-radius: 999px;
+    font-size: 13px; font-weight: 600; letter-spacing: .04em; padding: 4px 12px; margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(36px, 5vw, 54px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.02em; }
+  .hero p.lead { font-size: 19px; color: #c9c9d6; margin: 0 0 28px; max-width: 34em; }
+  .hero .info { margin-top: 14px; font-size: 14px; color: var(--daempet); }
+  .skaerm {
+    border-radius: var(--r); border: 1px solid var(--kant);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 6px rgba(108, 92, 231, .08);
+  }
+
+  /* sektioner */
+  section { padding: 84px 0; }
+  section.alt { background: var(--bg2); border-top: 1px solid var(--kant); border-bottom: 1px solid var(--kant); }
+  h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
+  .under { color: var(--daempet); margin: 0 0 40px; max-width: 40em; }
+  .gitter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .kort {
+    background: var(--kort); border: 1px solid var(--kant); border-radius: var(--r); padding: 26px;
+  }
+  .kort h3 { margin: 14px 0 8px; font-size: 19px; }
+  .kort p { margin: 0; color: var(--daempet); font-size: 16px; }
+  .ikon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(108, 92, 231, .18); color: #b6acff;
+  }
+  .ikon svg { width: 24px; height: 24px; }
+
+  /* trin */
+  .trin { counter-reset: trin; display: grid; gap: 16px; max-width: 760px; padding: 0; margin: 0; }
+  .trin li {
+    list-style: none; position: relative; padding: 22px 24px 22px 80px;
+    background: var(--kort); border: 1px solid var(--kant); border-radius: var(--r);
+  }
+  .trin li::before {
+    counter-increment: trin; content: counter(trin);
+    position: absolute; left: 24px; top: 22px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center;
+  }
+  .trin strong { display: block; font-size: 18px; margin-bottom: 4px; }
+  .trin span { color: var(--daempet); }
+  .tip {
+    margin-top: 28px; max-width: 760px; padding: 20px 24px; border-radius: var(--r);
+    background: rgba(46, 204, 113, .08); border: 1px solid rgba(46, 204, 113, .35);
+  }
+  .tip strong { color: var(--groen); }
+
+  /* to kolonner */
+  .to { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .liste { padding: 0; margin: 0; list-style: none; display: grid; gap: 14px; }
+  .liste li { padding-left: 34px; position: relative; color: #d6d6e0; }
+  .liste li::before {
+    content: ""; position: absolute; left: 0; top: 5px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--groen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;
+  }
+
+  /* skift billede */
+  .faner { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .faner button {
+    background: var(--kort); color: var(--daempet); border: 1px solid var(--kant);
+    border-radius: 999px; padding: 7px 16px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .faner button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* spørgsmål */
+  details {
+    background: var(--kort); border: 1px solid var(--kant); border-radius: var(--r);
+    padding: 18px 22px; margin-bottom: 12px; max-width: 820px;
+  }
+  summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; position: relative; padding-right: 30px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 0; top: -2px; font-size: 24px; color: var(--daempet); }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--daempet); margin: 12px 0 0; }
+
+  /* hjælp */
+  .hjaelp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .hjaelp .kort { border-color: rgba(245, 166, 35, .35); }
+  .tlf { font-size: 30px; font-weight: 700; color: var(--tekst); text-decoration: none; display: inline-block; margin: 6px 0; }
+
+  /* hent */
+  .hent { text-align: center; }
+  .hent .under { margin-left: auto; margin-right: auto; }
+
+  footer { border-top: 1px solid var(--kant); padding: 36px 0 48px; color: var(--daempet); font-size: 14px; }
+  footer .ramme { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+  footer a { color: var(--daempet); }
+
+  .hero .ramme > *, .to > *, .hjaelp > *, .gitter > * { min-width: 0; }
+  body { overflow-x: hidden; }
+  h1, h2, p, li, summary { overflow-wrap: break-word; }
+  @media (max-width: 880px) {
+    .hero .ramme, .to, .hjaelp { grid-template-columns: minmax(0, 1fr); }
+    .gitter { grid-template-columns: minmax(0, 1fr); }
+    nav.menu { display: none; }
+    header.top .knap { margin-left: auto; }
+    .hero { padding-top: 48px; }
+    section { padding: 60px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="ramme">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#2ecc71"/><path d="M18 34l10 10 19-22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Spilvagt
+    </a>
+    <nav class="menu">
+      <a href="#saadan">Sådan virker det</a>
+      <a href="#kom-i-gang">Kom i gang</a>
+      <a href="#privatliv">Privatliv</a>
+      <a href="#spoergsmaal">Spørgsmål</a>
+      <a href="#hjaelp">Hjælp</a>
+    </nav>
+    <a class="knap lille" href="#hent">Hent Spilvagt</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="ramme">
+    <div>
+      <span class="pille">TIL WINDOWS 10 OG 11</span>
+      <h1>Hold gambling væk fra din computer.</h1>
+      <p class="lead">Spilvagt holder øje med skærmen og lukker gambling-sider og -apps, så snart de dukker op.
+        En person, du stoler på, kan låse den med en adgangskode, så den ikke kan slukkes i et svagt øjeblik.</p>
+      <a class="knap stor" href="https://github.com/ShortyLee/spilvagt/releases/latest/download/Spilvagt-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+        Hent Spilvagt til Windows
+      </a>
+      <p class="info"><span class="version">Nyeste version</span> · Kræver en aktiveringskode (<a href="#kom-i-gang">se hvordan</a>)</p>
+    </div>
+    <img class="skaerm" src="billeder/moerk-oversigt.png" width="940" height="640"
+         alt="Spilvagts oversigt: beskyttelsen er aktiv, skærmlæsning er klar, og en adgangskode er sat.">
+  </div>
+</div>
+
+<section id="saadan">
+  <div class="ramme">
+    <h2>Sådan virker det</h2>
+    <p class="under">Spilvagt kører stille i baggrunden med et lille grønt ikon ved uret. Du mærker den først, når der dukker gambling op.</p>
+    <div class="gitter">
+      <div class="kort">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Læser skærmen</h3>
+        <p>Den tjekker titlen på det aktive vindue og teksten på skærmen og leder efter ord, der har med gambling at gøre.</p>
+      </div>
+      <div class="kort">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
+        <h3>Lukker med det samme</h3>
+        <p>Finder den gambling, lukker den fanen i browseren eller minimerer programmet, og blokeringen skrives i loggen.</p>
+      </div>
+      <div class="kort">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Låst med adgangskode</h3>
+        <p>Man kan ikke afslutte Spilvagt eller svække indstillingerne uden adgangskoden. Og der findes ingen pause-knap.</p>
+      </div>
+      <div class="kort">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+        <h3>Starter altid igen</h3>
+        <p>Spilvagt starter sammen med Windows og genstarter sig selv, hvis nogen prøver at lukke den.</p>
+      </div>
+      <div class="kort">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 21h14"/></svg></div>
+        <h3>Opdaterer sig selv</h3>
+        <p>Én gang i timen tjekker den efter en ny version og installerer den automatisk. Opdateringerne er digitalt signerede.</p>
+      </div>
+      <div class="kort">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>26 sprog</h3>
+        <p>Dansk og verdens 25 mest talte sprog, med mørkt eller lyst tema. Du skifter under Indstillinger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="ramme to">
+    <div>
+      <h2>Du bestemmer, hvor skrap den er</h2>
+      <p class="under" style="margin-bottom:24px">Spilvagt kommer med en liste over gambling-ord, men du kan tilpasse den.</p>
+      <ul class="liste">
+        <li>Vælg mellem lav, mellem og høj følsomhed</li>
+        <li>Tilføj dine egne ord, der skal blokeres</li>
+        <li>Tillad ord, der giver falske alarmer</li>
+        <li>Se i loggen, hvornår og hvorfor noget blev blokeret</li>
+        <li>Alt, der svækker beskyttelsen, kræver adgangskoden</li>
+      </ul>
+    </div>
+    <div>
+      <div class="faner" role="tablist">
+        <button role="tab" aria-selected="true" data-billede="billeder/moerk-oversigt.png" data-alt="Spilvagts oversigt i mørkt tema">Mørkt</button>
+        <button role="tab" aria-selected="false" data-billede="billeder/lys-oversigt.png" data-alt="Spilvagts oversigt i lyst tema">Lyst</button>
+        <button role="tab" aria-selected="false" data-billede="billeder/moerk-beskyttelse.png" data-alt="Siden Beskyttelse, hvor adgangskoden sættes">Adgangskode</button>
+        <button role="tab" aria-selected="false" data-billede="billeder/en-indstillinger.png" data-alt="Indstillinger på engelsk med valg af sprog">English</button>
+      </div>
+      <img id="fremvis" class="skaerm" src="billeder/moerk-oversigt.png" width="940" height="640" alt="Spilvagts oversigt i mørkt tema" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="kom-i-gang">
+  <div class="ramme">
+    <h2>Kom i gang</h2>
+    <p class="under">Det tager et par minutter. Sæt gerne tiden af sammen med den person, der skal have adgangskoden.</p>
+    <ol class="trin">
+      <li><strong>Få en aktiveringskode</strong>
+        <span>Skriv til <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>, så får du en kode.</span></li>
+      <li><strong>Installer Spilvagt</strong>
+        <span>Hent og kør <code>Spilvagt-Setup.exe</code>. Viser Windows en blå advarsel ("Windows beskyttede din pc"),
+          så klik <em>Flere oplysninger</em> og derefter <em>Kør alligevel</em>. Advarslen kommer, fordi programmet er nyt og endnu ikke kodesigneret.</span></li>
+      <li><strong>Aktivér</strong>
+        <span>Åbn Spilvagt fra det grønne ikon ved uret, gå til <em>Licens</em>, og indtast din kode.</span></li>
+      <li><strong>Lad en, du stoler på, vælge adgangskoden</strong>
+        <span>Under <em>Beskyttelse</em>. En partner, ven eller rådgiver vælger koden og beholder den selv.</span></li>
+    </ol>
+    <div class="tip">
+      <strong>Stærkeste beskyttelse:</strong> Brug en almindelig Windows-konto til hverdag, og lad den person, du stoler på,
+      have administratorkontoen og installere Spilvagt med den. Så kan programmet ikke afinstalleres eller slås fra uden dem.
+    </div>
+  </div>
+</section>
+
+<section id="privatliv" class="alt">
+  <div class="ramme to">
+    <div>
+      <h2>Dit privatliv bliver på din computer</h2>
+      <p class="under" style="margin-bottom:0">Spilvagt kigger på din skærm, så det skal være til at stole på. Derfor sker alt lokalt.</p>
+    </div>
+    <ul class="liste">
+      <li>Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen</li>
+      <li>Det eneste, der sendes, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes</li>
+      <li>Vinduestitler gemmes som udgangspunkt ikke i loggen</li>
+      <li>Loggen over blokeringer ligger kun på din computer</li>
+      <li>Opdateringstjekket sender intet om dig</li>
+    </ul>
+  </div>
+</section>
+
+<section id="spoergsmaal">
+  <div class="ramme">
+    <h2>Spørgsmål og svar</h2>
+    <p class="under">Kan du ikke finde svaret, så skriv til <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>.</p>
+    <details>
+      <summary>Kan jeg sætte Spilvagt på pause?</summary>
+      <p>Nej. Fra version 1.3.1 findes der ingen pause. Spilvagt beskytter hele tiden, så længe licensen er aktiv.</p>
+    </details>
+    <details>
+      <summary>Hvorfor advarer Windows, når jeg installerer?</summary>
+      <p>Programmet er nyt og er endnu ikke kodesigneret, så Windows kender det ikke. Klik <em>Flere oplysninger</em> og derefter <em>Kør alligevel</em>.
+        Vil du være sikker på, at filen er ægte, står dens SHA-256-kontrolsum ved hver version på <a href="https://github.com/ShortyLee/spilvagt/releases">GitHub</a>.</p>
+    </details>
+    <details>
+      <summary>Skal jeg selv holde den opdateret?</summary>
+      <p>Nej. Fra version 1.1.0 henter og installerer Spilvagt selv nye versioner, typisk inden for en time efter de er udgivet.
+        Opdateringen tjekkes med en digital signatur, før den installeres.</p>
+    </details>
+    <details>
+      <summary>Virker den på telefonen eller på Mac?</summary>
+      <p>Nej, Spilvagt findes kun til Windows 10 og 11. På telefonen kan du bruge ROFUS til at udelukke dig selv fra alle danske spiludbydere.</p>
+    </details>
+    <details>
+      <summary>Kan den stoppe al gambling?</summary>
+      <p>Ingen software kan garantere fuld beskyttelse. Spilvagt gør det markant sværere, men virker bedst sammen med ROFUS, en spærring for spil i din bank (mange banker tilbyder det) og en person, du kan tale med.</p>
+    </details>
+  </div>
+</section>
+
+<section id="hjaelp" class="alt">
+  <div class="ramme">
+    <h2>Har du brug for at tale med nogen?</h2>
+    <p class="under">Du er ikke alene. Der findes gratis hjælp, og du behøver ikke sige, hvem du er.</p>
+    <div class="hjaelp">
+      <div class="kort">
+        <h3 style="margin-top:0">StopSpillet</h3>
+        <p>Center for Ludomanis rådgivning. Gratis og anonymt.</p>
+        <a class="tlf" href="tel:+4570222825">70 22 28 25</a>
+        <p><a href="https://www.stopspillet.dk">stopspillet.dk</a></p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">ROFUS</h3>
+        <p>Udeluk dig selv fra alle danske spiludbydere med licens, i en periode eller permanent.</p>
+        <p style="margin-top:14px"><a class="knap lille" href="https://www.rofus.nu">Gå til rofus.nu</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hent" class="hent">
+  <div class="ramme">
+    <h2>Klar til at komme i gang?</h2>
+    <p class="under">Hent installationsfilen, og få en aktiveringskode på <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>.</p>
+    <a class="knap stor" href="https://github.com/ShortyLee/spilvagt/releases/latest/download/Spilvagt-Setup.exe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+      Hent Spilvagt til Windows
+    </a>
+    <p class="info" style="color:var(--daempet);font-size:14px;margin-top:14px"><span class="version">Nyeste version</span> · Windows 10 og 11 ·
+      <a href="https://github.com/ShortyLee/spilvagt/releases">Alle versioner</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="ramme">
+    <span>Spilvagt gør det sværere at spille, men kan ikke garantere fuld beskyttelse.</span>
+    <span><a href="https://github.com/ShortyLee/spilvagt">GitHub</a> · <a href="mailto:tobiashoerbye@gmail.com">Kontakt</a></span>
+  </div>
+</footer>
+
+<script>
+  // skift skærmbillede
+  const fremvis = document.getElementById("fremvis");
+  document.querySelectorAll(".faner button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".faner button").forEach(x => x.setAttribute("aria-selected", x === b));
+    fremvis.src = b.dataset.billede;
+    fremvis.alt = b.dataset.alt;
+  }));
+
+  // vis nyeste versionsnummer fra GitHub (falder tilbage til "Nyeste version")
+  fetch("https://api.github.com/repos/ShortyLee/spilvagt/releases/latest")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || !d.tag_name) return;
+      const dato = d.published_at ? new Date(d.published_at).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" }) : "";
+      const tekst = "Version " + d.tag_name.replace(/^v/, "") + (dato ? ", " + dato : "");
+      document.querySelectorAll(".version").forEach(e => e.textContent = tekst);
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
