@@ -1,13 +1,13 @@
-# Spilvagt
+# Gamexc
 
-**Spilvagt hjælper dig med at holde dig fra gambling på din Windows-computer.**
+**Gamexc hjælper dig med at holde dig fra gambling på din Windows-computer.**
 Programmet holder øje med skærmen og lukker gambling-sider og -apps, så snart de dukker op.
 
 🌐 **Hjemmeside: [shortylee.github.io/spilvagt](https://shortylee.github.io/spilvagt/)**
 
 ## Download
 
-👉 **[Hent Spilvagt-Setup.exe](https://github.com/ShortyLee/spilvagt/releases/latest/download/Spilvagt-Setup.exe)**
+👉 **[Hent Gamexc-Setup.exe](https://github.com/ShortyLee/spilvagt/releases/latest/download/Gamexc-Setup.exe)**
 (eller se [alle versioner](https://github.com/ShortyLee/spilvagt/releases))
 
 Kræver Windows 10 eller 11.
@@ -15,21 +15,21 @@ Kræver Windows 10 eller 11.
 ## Sådan kommer du i gang
 
 1. **Få en aktiveringskode.** Skriv til [tobiashoerbye@gmail.com](mailto:tobiashoerbye@gmail.com), så får du en kode.
-2. **Installer Spilvagt.** Kør `Spilvagt-Setup.exe`.
+2. **Installer Gamexc.** Kør `Gamexc-Setup.exe`.
    Windows viser måske en blå advarsel ("Windows beskyttede din pc"). Klik **Flere oplysninger** og derefter **Kør alligevel**.
    Advarslen kommer, fordi programmet er nyt og endnu ikke er kodesigneret.
-3. **Aktivér.** Åbn Spilvagt (grønt ikon ved uret), gå til **Licens**, og indtast din kode.
-4. **Lad en person, du stoler på, vælge adgangskoden** under **Beskyttelse**. Så kan Spilvagt ikke slukkes i et svagt øjeblik.
+3. **Aktivér.** Åbn Gamexc (grønt ikon ved uret), gå til **Licens**, og indtast din kode.
+4. **Lad en person, du stoler på, vælge adgangskoden** under **Beskyttelse**. Så kan Gamexc ikke slukkes i et svagt øjeblik.
 
 **Stærkeste beskyttelse:** Brug en almindelig Windows-konto til hverdag, og lad den person, du stoler på,
-have administratorkontoen og installere Spilvagt med den. Så kan programmet ikke afinstalleres eller slås fra uden dem.
+have administratorkontoen og installere Gamexc med den. Så kan programmet ikke afinstalleres eller slås fra uden dem.
 
-## Hvad gør Spilvagt?
+## Hvad gør Gamexc?
 
 - Læser titlen på det aktive vindue og teksten på skærmen og leder efter gambling-ord
 - Lukker fanen i browseren eller minimerer programmet, når der findes gambling-indhold
 - Du kan selv tilføje ord, og vælge hvor følsom den skal være
-- Pause, afslutning og svækkelse af indstillinger kræver adgangskoden
+- Der findes ingen pause-knap, og afslutning og svækkelse af indstillinger kræver adgangskoden
 - Starter automatisk med Windows og genstarter sig selv, hvis den bliver lukket
 - Opdaterer sig selv: nye versioner hentes og installeres automatisk (fra version 1.1.0)
 - Mørkt eller lyst tema, og 26 sprog: dansk plus verdens 25 mest talte sprog (under **Indstillinger**)
@@ -38,12 +38,12 @@ have administratorkontoen og installere Spilvagt med den. Så kan programmet ikk
 
 - **Alt kører på din egen computer.** Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen.
 - Det eneste, der sendes over internettet, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes.
-- Én gang i timen tjekker Spilvagt GitHub for en ny version. Der sendes intet om dig med.
+- Én gang i timen tjekker Gamexc GitHub for en ny version. Der sendes intet om dig med.
 - Loggen over blokeringer ligger kun på din computer.
 
 ## Har du brug for hjælp?
 
-Du er ikke alene. Spilvagt gør det sværere at spille, men kan ikke stå alene.
+Du er ikke alene. Gamexc gør det sværere at spille, men kan ikke stå alene.
 
 - **StopSpillet** (Center for Ludomani): **70 22 28 25**, gratis og anonym rådgivning. [stopspillet.dk](https://www.stopspillet.dk)
 - **ROFUS**: udeluk dig selv fra alle danske spiludbydere med licens. [rofus.nu](https://www.rofus.nu)
