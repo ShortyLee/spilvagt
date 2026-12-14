@@ -35,8 +35,11 @@
   .logo img { width: auto; height: 46px; }
   .hero-logo { width: min(440px, 100%); margin: 0 0 18px -10px; filter: drop-shadow(0 10px 30px rgba(224, 36, 44, .25)); }
   nav.menu { display: flex; gap: 22px; margin-left: auto; }
-  nav.menu a { color: var(--daempet); text-decoration: none; font-size: 15px; }
+  nav.menu a { color: var(--daempet); text-decoration: none; font-size: 15px; white-space: nowrap; }
+  header.top .knap { white-space: nowrap; }
   nav.menu a:hover { color: var(--tekst); }
+  a.logind { color: var(--tekst); text-decoration: none; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  a.logind:hover { color: var(--accent2); }
   .knap {
     display: inline-flex; align-items: center; gap: 10px;
     background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
@@ -184,6 +187,9 @@
   footer a { color: var(--daempet); }
 
   .hero .ramme > *, .to > *, .hjaelp > *, .gitter > *, .floew > *, .point > *, .diagram > * { min-width: 0; }
+  @media (max-width: 1180px) { nav.menu a[href="#ocr"], nav.menu a[href="#opbygning"] { display: none; } }
+  @media (max-width: 980px) { nav.menu { display: none; } header.top a.logind { margin-left: auto; } }
+  @media (max-width: 420px) { header.top .ramme { gap: 16px; } header.top .knap.lille { padding: 8px 12px; font-size: 14px; } }
   @media (max-width: 1100px) and (min-width: 881px) {
     .floew { grid-template-columns: repeat(3, 1fr); }
     .floew .kort::after { display: none; }
@@ -195,7 +201,7 @@
     .gitter, .floew { grid-template-columns: minmax(0, 1fr); }
     .floew .kort::after { display: none; }
     nav.menu { display: none; }
-    header.top .knap { margin-left: auto; }
+    header.top a.logind { margin-left: auto; }
     .hero { padding-top: 48px; }
     section { padding: 60px 0; }
   }
@@ -217,6 +223,7 @@
       <a href="#spoergsmaal">Spørgsmål</a>
       <a href="#hjaelp">Hjælp</a>
     </nav>
+    <a class="logind" href="konto.html">Log ind</a>
     <a class="knap lille" href="#hent">Hent Gamexc</a>
   </div>
 </header>
@@ -430,13 +437,15 @@
     <h2>Kom i gang</h2>
     <p class="under">Det tager et par minutter. Sæt gerne tiden af sammen med den person, der skal have adgangskoden.</p>
     <ol class="trin">
-      <li><strong>Få en aktiveringskode</strong>
-        <span>Skriv til <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>, så får du en kode.</span></li>
+      <li><strong>Opret en konto</strong>
+        <span><a href="konto.html#opret">Opret en konto</a> med din e-mail, og bekræft den med koden, vi sender dig.
+          Når du har fået en licens, bliver licenskoden sendt til den e-mail og vist under <a href="konto.html">Min konto</a>.</span></li>
       <li><strong>Installer Gamexc</strong>
         <span>Hent og kør <code>Gamexc-Setup.exe</code>. Viser Windows en blå advarsel ("Windows beskyttede din pc"),
           så klik <em>Flere oplysninger</em> og derefter <em>Kør alligevel</em>. Advarslen kommer, fordi programmet er nyt og endnu ikke kodesigneret.</span></li>
-      <li><strong>Aktivér</strong>
-        <span>Åbn Gamexc fra det grønne ikon ved uret, gå til <em>Licens</em>, og indtast din kode.</span></li>
+      <li><strong>Log ind i appen</strong>
+        <span>Åbn Gamexc fra ikonet ved uret, og log ind med den samme e-mail og adgangskode som på hjemmesiden.
+          Din licens bliver aktiveret af sig selv. Gamexc beskytter først, når du er logget ind.</span></li>
       <li><strong>Lad en, du stoler på, vælge adgangskoden</strong>
         <span>Under <em>Beskyttelse</em>. En partner, ven eller rådgiver vælger koden og beholder den selv.</span></li>
     </ol>
@@ -455,7 +464,8 @@
     </div>
     <ul class="liste">
       <li>Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen</li>
-      <li>Det eneste, der sendes, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes</li>
+      <li>Din konto indeholder kun e-mail, navn og din adgangskode, som gemmes krypteret (hashet) og aldrig som tekst</li>
+      <li>Når du logger ind, sendes din e-mail og adgangskode krypteret til Gamexc-serveren. Når licensen tjekkes, sendes kun licenskoden og et anonymt computer-id</li>
       <li>Vinduestitler gemmes som udgangspunkt ikke i loggen</li>
       <li>Loggen over blokeringer ligger kun på din computer</li>
       <li>Opdateringstjekket sender intet om dig</li>
@@ -470,6 +480,11 @@
     <details>
       <summary>Kan jeg sætte Gamexc på pause?</summary>
       <p>Nej. Fra version 1.3.1 findes der ingen pause. Gamexc beskytter hele tiden, så længe licensen er aktiv.</p>
+    </details>
+    <details>
+      <summary>Hvorfor skal jeg have en konto?</summary>
+      <p>Så vi ved, hvor din licenskode skal sendes hen, og så du altid kan finde den igen under <a href="konto.html">Min konto</a>.
+        Du bruger den samme konto på hjemmesiden og i appen. Har du glemt adgangskoden, kan du <a href="konto.html#glemt">vælge en ny her</a>.</p>
     </details>
     <details>
       <summary>Hvorfor advarer Windows, når jeg installerer?</summary>
@@ -515,7 +530,7 @@
 <section id="hent" class="hent">
   <div class="ramme">
     <h2>Klar til at komme i gang?</h2>
-    <p class="under">Hent installationsfilen, og få en aktiveringskode på <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>.</p>
+    <p class="under">Hent installationsfilen, og <a href="konto.html#opret">opret en konto</a>. Spørgsmål? Skriv til <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>.</p>
     <a class="knap stor" href="https://github.com/ShortyLee/spilvagt/releases/latest/download/Gamexc-Setup.exe">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
       Hent Gamexc til Windows
