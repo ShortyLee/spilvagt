@@ -131,6 +131,45 @@
   details[open] summary::after { content: "–"; }
   details p { color: var(--daempet); margin: 12px 0 0; }
 
+  /* OCR-forløb */
+  .floew { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: fl; }
+  .floew .kort { position: relative; padding: 22px 20px; }
+  .floew .kort::before {
+    counter-increment: fl; content: counter(fl);
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 15px;
+  }
+  .floew .kort h3 { font-size: 17px; margin: 12px 0 6px; }
+  .floew .kort p { font-size: 15px; }
+  .floew .kort:not(:last-child)::after {
+    content: "→"; position: absolute; right: -13px; top: 24px; color: var(--daempet); font-size: 18px;
+  }
+  .point { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--kant); }
+  th { color: var(--daempet); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  td strong { color: var(--tekst); }
+  .chip {
+    display: inline-block; padding: 2px 10px; margin: 3px 4px 3px 0; border-radius: 999px; font-size: 14px;
+    background: #22222c; border: 1px solid var(--kant); color: #d6d6e0;
+  }
+  .chip.st { border-color: rgba(224, 36, 44, .55); color: #ffb3b6; }
+  .eksempel { margin-top: 14px; font-size: 15px; color: var(--daempet); }
+  .eksempel b { color: var(--tekst); }
+
+  /* opbygning */
+  .diagram { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 26px; }
+  .zone { border: 1px dashed #3a3a48; border-radius: 18px; padding: 18px; }
+  .zone > .navn { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--daempet); margin: 0 0 12px; }
+  .bokse { display: grid; gap: 12px; }
+  .bokse.to-kol { grid-template-columns: 1fr 1fr; }
+  .boks { background: var(--kort); border: 1px solid var(--kant); border-radius: 12px; padding: 14px 16px; }
+  .boks b { display: block; margin-bottom: 4px; }
+  .boks span { color: var(--daempet); font-size: 14px; line-height: 1.5; display: block; }
+  .boks.app { border-color: rgba(224, 36, 44, .5); background: linear-gradient(180deg, rgba(224, 36, 44, .10), var(--kort)); }
+  .boks.laast { border-color: rgba(46, 204, 113, .4); }
+  .boks small { color: var(--daempet); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+
   /* hjælp */
   .hjaelp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .hjaelp .kort { border-color: rgba(245, 166, 35, .35); }
@@ -144,12 +183,17 @@
   footer .ramme { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
   footer a { color: var(--daempet); }
 
-  .hero .ramme > *, .to > *, .hjaelp > *, .gitter > * { min-width: 0; }
+  .hero .ramme > *, .to > *, .hjaelp > *, .gitter > *, .floew > *, .point > *, .diagram > * { min-width: 0; }
+  @media (max-width: 1100px) and (min-width: 881px) {
+    .floew { grid-template-columns: repeat(3, 1fr); }
+    .floew .kort::after { display: none; }
+  }
   body { overflow-x: hidden; }
   h1, h2, p, li, summary { overflow-wrap: break-word; }
   @media (max-width: 880px) {
-    .hero .ramme, .to, .hjaelp { grid-template-columns: minmax(0, 1fr); }
-    .gitter { grid-template-columns: minmax(0, 1fr); }
+    .hero .ramme, .to, .hjaelp, .point, .diagram, .bokse.to-kol { grid-template-columns: minmax(0, 1fr); }
+    .gitter, .floew { grid-template-columns: minmax(0, 1fr); }
+    .floew .kort::after { display: none; }
     nav.menu { display: none; }
     header.top .knap { margin-left: auto; }
     .hero { padding-top: 48px; }
@@ -166,6 +210,8 @@
     </a>
     <nav class="menu">
       <a href="#saadan">Sådan virker det</a>
+      <a href="#ocr">OCR</a>
+      <a href="#opbygning">Opbygning</a>
       <a href="#kom-i-gang">Kom i gang</a>
       <a href="#privatliv">Privatliv</a>
       <a href="#spoergsmaal">Spørgsmål</a>
@@ -254,6 +300,127 @@
         <button role="tab" aria-selected="false" data-billede="billeder/en-indstillinger.png" data-alt="Indstillinger på engelsk med valg af sprog">English</button>
       </div>
       <img id="fremvis" class="skaerm" src="billeder/moerk-oversigt.png" width="940" height="640" alt="Gamexcs oversigt i mørkt tema" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="ocr">
+  <div class="ramme">
+    <h2>Sådan læser Gamexc skærmen</h2>
+    <p class="under">OCR (optisk tegngenkendelse) betyder, at computeren læser teksten i et billede, ligesom du gør, når du kigger på skærmen.
+      Det er vigtigt, fordi mange gambling-sider ikke skriver "casino" i fanens titel, men gør det overalt på selve siden.
+      Gamexc bruger den gratis og anerkendte OCR-motor <b>Tesseract</b>, som følger med i installationen og kører helt på din egen computer.</p>
+
+    <div class="floew">
+      <div class="kort">
+        <h3>Kigger på det aktive vindue</h3>
+        <p>Hvert 3. sekund (kan ændres) ser Gamexc på det vindue, du har fremme. Kun det vindue, ikke resten af skærmen.</p>
+      </div>
+      <div class="kort">
+        <h3>Tjekker titlen først</h3>
+        <p>Vinduets titel tjekkes først, fordi det er lynhurtigt. Er titlen nok til at afgøre det, stopper den her.</p>
+      </div>
+      <div class="kort">
+        <h3>Tager et billede i hukommelsen</h3>
+        <p>Ellers tages et billede af vinduet. Har intet ændret sig siden sidst, springes læsningen over for at spare strøm.</p>
+      </div>
+      <div class="kort">
+        <h3>Læser teksten</h3>
+        <p>Tesseract læser teksten på dansk og engelsk. Billedet bliver kun i hukommelsen et øjeblik og gemmes eller sendes aldrig.</p>
+      </div>
+      <div class="kort">
+        <h3>Giver point og handler</h3>
+        <p>Ordene giver point. Når grænsen nås, lukkes fanen i browseren, eller programmet minimeres.</p>
+      </div>
+    </div>
+
+    <div class="point">
+      <div class="kort">
+        <h3 style="margin-top:0">Hvordan pointene tælles</h3>
+        <p style="margin-bottom:10px"><b style="color:var(--tekst)">Stærke ord giver 2 point</b>, fx</p>
+        <span class="chip st">casino</span><span class="chip st">poker</span><span class="chip st">roulette</span><span class="chip st">blackjack</span><span class="chip st">bet365</span><span class="chip st">unibet</span><span class="chip st">free spins</span><span class="chip st">live casino</span>
+        <p style="margin:14px 0 10px"><b style="color:var(--tekst)">Svage ord giver 1 point</b>, fx</p>
+        <span class="chip">odds</span><span class="chip">bonus</span><span class="chip">indbetaling</span><span class="chip">jackpot</span><span class="chip">slots</span><span class="chip">betting</span><span class="chip">bingo</span>
+        <p class="eksempel">Der tælles kun hele ord, så "bet" i "alphabet" tæller ikke. Dine egne ord giver 2 point, og ord du har tilladt, tæller slet ikke.</p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">Point der skal til, før der blokeres</h3>
+        <table>
+          <tr><th>Følsomhed</th><th>I titlen</th><th>På skærmen</th></tr>
+          <tr><td><strong>Lav</strong></td><td>4</td><td>6</td></tr>
+          <tr><td><strong>Mellem</strong> (standard)</td><td>2</td><td>4</td></tr>
+          <tr><td><strong>Høj</strong></td><td>2</td><td>2</td></tr>
+        </table>
+        <p class="eksempel"><b>Eksempel på Mellem:</b> En nyhedsartikel, der nævner "odds" én gang, giver 1 point og får lov at være.
+          En side med "casino", "bonus" og "indbetaling" giver 4 point og bliver lukket.</p>
+      </div>
+    </div>
+    <p class="eksempel" style="max-width:820px">Når noget blokeres, skrives det i loggen (hvilke ord og hvilket program), og du får en besked med StopSpillets nummer.
+      Fanen lukkes kun, hvis det stadig er det samme vindue, der er i fokus, så Gamexc aldrig kommer til at lukke noget andet ved en fejl.</p>
+  </div>
+</section>
+
+<section id="opbygning" class="alt">
+  <div class="ramme">
+    <h2>Sådan er Gamexc bygget op</h2>
+    <p class="under">Gamexc er bygget, så den er svær at slukke i et svagt øjeblik, også for den, der sidder ved computeren.
+      Derfor er den delt op i flere dele, som passer på hinanden.</p>
+
+    <div class="diagram">
+      <div class="zone">
+        <p class="navn">På din computer</p>
+        <div class="bokse">
+          <div class="boks app"><small>Kører som dig</small><b>Gamexc-appen</b>
+            <span>Vinduet og ikonet ved uret. Indeholder overvågningen (titel + OCR) og licens-tjekket.</span></div>
+          <div class="bokse to-kol">
+            <div class="boks"><small>Windows-opgave</small><b>Start og Vagt</b>
+              <span>Starter Gamexc, når du logger på, og tjekker hvert minut, at den kører. Lukkes den i Jobliste, starter den igen.</span></div>
+            <div class="boks"><small>Windows-opgave · system</small><b>Hjælperen</b>
+              <span>Den eneste, der må gemme indstillinger. Tjekker adgangskoden, før noget kan svækkes.</span></div>
+            <div class="boks laast"><small>Beskyttet mappe</small><b>Indstillinger og adgangskode</b>
+              <span>Kan kun læses af dig. Kun Windows selv og administratorer kan skrive der.</span></div>
+            <div class="boks"><small>Windows-opgave · system</small><b>Opdatering</b>
+              <span>Tjekker én gang i timen efter en ny version og installerer den lydløst.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="zone">
+        <p class="navn">På internettet</p>
+        <div class="bokse">
+          <div class="boks"><small>Hver 6. time</small><b>Licensserveren</b>
+            <span>Får kun din aktiveringskode og et anonymt computer-id. Svarer med en digitalt signeret licens.</span></div>
+          <div class="boks"><small>Hver time</small><b>GitHub</b>
+            <span>Her ligger nye versioner. Kun digitalt signerede opdateringer bliver installeret.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gitter">
+      <div class="kort">
+        <h3 style="margin-top:0">Adgangskoden</h3>
+        <p>Gemmes aldrig som tekst, kun som et "fingeraftryk" (PBKDF2 med 200.000 runder), der ikke kan regnes baglæns.
+          Efter for mange forkerte forsøg låses der i 15 minutter.</p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">Kan ikke snydes udenom</h3>
+        <p>Appen kan ikke selv skrive sine indstillinger. Den beder hjælperen om det, og hjælperen siger nej, hvis ændringen svækker beskyttelsen uden den rigtige adgangskode.</p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">Licensen</h3>
+        <p>Licensen er digitalt signeret og kan tjekkes uden internet. Er licensserveren midlertidigt nede, kører beskyttelsen bare videre.</p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">Sikre opdateringer</h3>
+        <p>Hver opdatering har en digital signatur (Ed25519) og en kontrolsum. Gamexc afviser filer, der er ændret, og nægter at gå tilbage til en ældre version.</p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">Altid i gang</h3>
+        <p>Der findes ingen pause-knap. Afslutning kræver adgangskoden, og ellers starter Vagt-opgaven Gamexc igen inden for et minut.</p>
+      </div>
+      <div class="kort">
+        <h3 style="margin-top:0">Teknikken</h3>
+        <p>Skrevet i Python til Windows 10 og 11, med Tesseract til OCR. Alt det, der ser på din skærm, kører lokalt på din computer.</p>
+      </div>
     </div>
   </div>
 </section>
