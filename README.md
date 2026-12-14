@@ -14,11 +14,11 @@ Kræver Windows 10 eller 11.
 
 ## Sådan kommer du i gang
 
-1. **Få en aktiveringskode.** Skriv til [tobiashoerbye@gmail.com](mailto:tobiashoerbye@gmail.com), så får du en kode.
+1. **Opret en konto** på [hjemmesiden](https://shortylee.github.io/spilvagt/konto.html#opret), og bekræft din e-mail. Licenskoden bliver sendt til den e-mail.
 2. **Installer Gamexc.** Kør `Gamexc-Setup.exe`.
    Windows viser måske en blå advarsel ("Windows beskyttede din pc"). Klik **Flere oplysninger** og derefter **Kør alligevel**.
    Advarslen kommer, fordi programmet er nyt og endnu ikke er kodesigneret.
-3. **Aktivér.** Åbn Gamexc (grønt ikon ved uret), gå til **Licens**, og indtast din kode.
+3. **Log ind.** Åbn Gamexc (ikonet ved uret), gå til **Licens**, og log ind med samme e-mail og adgangskode som på hjemmesiden. Licensen aktiveres af sig selv. Gamexc beskytter først, når du er logget ind.
 4. **Lad en person, du stoler på, vælge adgangskoden** under **Beskyttelse**. Så kan Gamexc ikke slukkes i et svagt øjeblik.
 
 **Stærkeste beskyttelse:** Brug en almindelig Windows-konto til hverdag, og lad den person, du stoler på,
@@ -37,7 +37,7 @@ have administratorkontoen og installere Gamexc med den. Så kan programmet ikke 
 ## Privatliv
 
 - **Alt kører på din egen computer.** Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen.
-- Det eneste, der sendes over internettet, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes.
+- Din konto indeholder kun e-mail, navn og en hashet adgangskode. Ved login sendes e-mail og adgangskode krypteret til serveren; når licensen tjekkes, sendes kun licenskoden og et anonymt computer-id.
 - Én gang i timen tjekker Gamexc GitHub for en ny version. Der sendes intet om dig med.
 - Loggen over blokeringer ligger kun på din computer.
 
