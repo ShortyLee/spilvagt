@@ -1,0 +1,43 @@
+# Spilvagt
+
+**Spilvagt hjælper dig med at holde dig fra gambling på din Windows-computer.**
+Programmet holder øje med skærmen og lukker gambling-sider og -apps, så snart de dukker op.
+
+## Download
+
+👉 **[Hent den nyeste version her](../../releases/latest)** (filen `Spilvagt-Setup.exe`)
+
+Kræver Windows 10 eller 11.
+
+## Sådan kommer du i gang
+
+1. **Få en aktiveringskode.** Skriv til [tobiashoerbye@gmail.com](mailto:tobiashoerbye@gmail.com), så får du en kode.
+2. **Installer Spilvagt.** Kør `Spilvagt-Setup.exe`.
+   Windows viser måske en blå advarsel ("Windows beskyttede din pc"). Klik **Flere oplysninger** og derefter **Kør alligevel**.
+   Advarslen kommer, fordi programmet er nyt og endnu ikke er kodesigneret.
+3. **Aktivér.** Åbn Spilvagt (grønt ikon ved uret), gå til **Licens**, og indtast din kode.
+4. **Lad en person, du stoler på, vælge adgangskoden** under **Beskyttelse**. Så kan Spilvagt ikke slukkes i et svagt øjeblik.
+
+**Stærkeste beskyttelse:** Brug en almindelig Windows-konto til hverdag, og lad den person, du stoler på,
+have administratorkontoen og installere Spilvagt med den. Så kan programmet ikke afinstalleres eller slås fra uden dem.
+
+## Hvad gør Spilvagt?
+
+- Læser titlen på det aktive vindue og teksten på skærmen og leder efter gambling-ord
+- Lukker fanen i browseren eller minimerer programmet, når der findes gambling-indhold
+- Du kan selv tilføje ord, og vælge hvor følsom den skal være
+- Pause, afslutning og svækkelse af indstillinger kræver adgangskoden
+- Starter automatisk med Windows og genstarter sig selv, hvis den bliver lukket
+
+## Privatliv
+
+- **Alt kører på din egen computer.** Skærmbilleder gemmes aldrig og sendes aldrig nogen steder hen.
+- Det eneste, der sendes over internettet, er din aktiveringskode og et anonymt computer-id, når licensen tjekkes.
+- Loggen over blokeringer ligger kun på din computer.
+
+## Har du brug for hjælp?
+
+Du er ikke alene. Spilvagt gør det sværere at spille, men kan ikke stå alene.
+
+- **StopSpillet** (Center for Ludomani): **70 22 28 25**, gratis og anonym rådgivning. [stopspillet.dk](https://www.stopspillet.dk)
+- **ROFUS**: udeluk dig selv fra alle danske spiludbydere med licens. [rofus.nu](https://www.rofus.nu)
