@@ -13,6 +13,7 @@
     --groen: #2ecc71; --orange: #f5a623; --roed: #ff5a5f; --r: 14px;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0; min-height: 100vh; color: var(--tekst);
     background: radial-gradient(900px 420px at 50% -10%, #4a0d12 0%, transparent 65%), var(--bg);
@@ -70,6 +71,25 @@
   .trin { margin: 0; padding-left: 20px; color: var(--daempet); }
   .trin li { margin: 6px 0; }
   .to { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  /* admin */
+  main.admin { max-width: 1060px; }
+  .faner { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .faner a { padding: 8px 16px; border-radius: 999px; background: #24242f; color: var(--daempet); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .faner a.valgt { background: var(--accent); color: #fff; }
+  .tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tabel th { text-align: left; color: var(--daempet); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--kant); white-space: nowrap; }
+  .tabel td { padding: 10px; border-bottom: 1px solid var(--kant); vertical-align: top; }
+  .tabel tr.klik { cursor: pointer; }
+  .tabel tr.klik:hover td { background: #1d1d27; }
+  .rul { overflow-x: auto; }
+  .daempet { color: var(--daempet); }
+  .knapper { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .felter { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .felter > div { flex: 1 1 140px; }
+  .felter label { margin-top: 0; }
+  .felter button { width: auto; margin-top: 0; }
+  .adminkort { border-color: rgba(224, 36, 44, .45); }
+  .kort h2, .kort .detalje, .tabel td { overflow-wrap: anywhere; }
   @media (max-width: 640px) { .to { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
 </style>
 </head>
@@ -166,6 +186,16 @@
       </div>
       <button class="sek lille" id="logud">Log ud</button>
     </div>
+    <div class="kort adminkort" id="k-admin" hidden style="margin-bottom:16px">
+      <h2 style="margin:0 0 6px;font-size:20px">Admin</h2>
+      <p class="info" style="margin:0 0 4px" id="ka-tekst">Af sikkerhedshensyn sender vi en kode til din e-mail, hver gang du åbner admin.</p>
+      <form id="ka-form" hidden data-handling="adminkode">
+        <label for="ka-kode">Kode fra mailen</label>
+        <input id="ka-kode" name="kode" class="kodefelt" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+        <button>Åbn admin</button>
+      </form>
+      <button type="button" id="ka-start">Åbn admin</button>
+    </div>
     <div class="kort">
       <h2 style="margin:0 0 6px;font-size:20px">Licenser</h2>
       <div id="k-licenser"></div>
@@ -182,6 +212,16 @@
         <a class="knap sek" style="margin:0" href="index.html#hjaelp">Brug for hjælp?</a>
       </div>
     </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="vis" id="v-admin">
+    <div class="topkonto">
+      <div><h1>Admin</h1><p class="under" style="margin:0">Åben i 2 timer ad gangen. Alt, du gør her, bliver logget.</p></div>
+      <a class="knap sek lille" href="#konto" style="width:auto;margin:0">← Min konto</a>
+    </div>
+    <div class="faner"><a href="#admin" id="fa-kunder">Kunder</a><a href="#admin-log" id="fa-log">Log</a></div>
+    <div id="a-indhold"></div>
   </section>
 </main>
 
@@ -236,6 +276,7 @@
   function vis(navn) {
     document.querySelectorAll(".vis").forEach(s => s.classList.toggle("aktiv", s.id === "v-" + navn));
     document.getElementById("main").classList.toggle("bred", navn === "konto");
+    document.getElementById("main").classList.toggle("admin", navn === "admin");
     document.getElementById("b-email").textContent = email;
     document.getElementById("n-email").textContent = email;
     const foerste = document.querySelector("#v-" + navn + " input");
@@ -245,7 +286,7 @@
   // Skift side uden at udløse hashchange (så en besked, der lige er vist, bliver stående)
   function gaaTil(navn) {
     history.pushState(null, "", "#" + navn);
-    navn === "konto" ? visKonto() : vis(navn);
+    navn === "konto" ? visKonto() : navn.startsWith("admin") ? visAdmin(navn) : vis(navn);
   }
 
   function logget_ind(token) {
@@ -264,6 +305,13 @@
       return svar.fejl === "ikke_logget_ind" ? vis("login") : null;
     }
     document.getElementById("k-navn").textContent = svar.navn ? "Hej " + svar.navn : "Min konto";
+    document.getElementById("k-admin").hidden = !svar.admin;
+    document.getElementById("ka-start").textContent = svar.admin_aktiv ? "Gå til admin" : "Åbn admin";
+    adminAktiv = !!svar.admin_aktiv;
+    document.getElementById("ka-start").hidden = false;
+    document.getElementById("ka-form").hidden = true;
+    document.getElementById("ka-tekst").textContent = svar.admin_aktiv
+      ? "Admin er åben." : "Af sikkerhedshensyn sender vi en kode til din e-mail, hver gang du åbner admin.";
     document.getElementById("k-email").textContent = svar.email;
     const boks = document.getElementById("k-licenser");
     boks.replaceChildren();
@@ -334,6 +382,13 @@
       sessionStorage.setItem("gamexc_email", email);
       gaaTil("nulstil");
     },
+    async adminkode(d) {
+      const svar = await kald("admin-bekraeft", { token: localStorage.getItem(LAGER), kode: d.kode });
+      if (!svar.ok) return besked(fejltekst(svar));
+      adminAktiv = true;
+      document.getElementById("ka-form").reset();
+      gaaTil("admin");
+    },
     async nulstil(d) {
       const svar = await kald("nulstil", { email, kode: d.kode, adgangskode: d.adgangskode });
       if (svar.ok) { besked("Din nye adgangskode er gemt.", true); return logget_ind(svar.token); }
@@ -364,8 +419,181 @@
     gaaTil("login");
   });
 
+  // ------------------------------ admin ------------------------------
+  let adminAktiv = false;
+  const LOGIN = { bekraeftet: "Bekræftet", afventer: "Afventer bekræftelse", ingen: "Intet login endnu" };
+  FEJL.ikke_admin = "Admin er lukket. Åbn det igen fra Min konto med en ny kode.";
+  FEJL.findes_ikke = "Findes ikke (måske slettet).";
+
+  // Lille hjælper: el("td", {className: "x"}, "tekst", andetElement). Tekst sættes altid som tekst, aldrig som HTML.
+  function el(tag, props, ...boern) {
+    const e = Object.assign(document.createElement(tag), props || {});
+    for (const b of boern) if (b !== null && b !== undefined) e.append(b);
+    return e;
+  }
+  const dato = (s, tid) => s ? new Date(s * 1000).toLocaleString("da-DK", tid
+    ? { dateStyle: "short", timeStyle: "short" } : { dateStyle: "medium" }) : "";
+  const boks = () => document.getElementById("a-indhold");
+
+  function tabel(overskrifter, raekker) {
+    const t = el("table", { className: "tabel" }, el("thead", null, el("tr", null, ...overskrifter.map(o => el("th", null, o)))));
+    const tb = el("tbody");
+    raekker.forEach(r => tb.append(r));
+    t.append(tb);
+    return el("div", { className: "rul" }, t);
+  }
+
+  async function adminKald(sti, data) {
+    const svar = await kald(sti, { token: localStorage.getItem(LAGER), ...(data || {}) });
+    if (!svar.ok && (svar.fejl === "ikke_admin" || svar.fejl === "ikke_logget_ind")) {
+      adminAktiv = false;
+      gaaTil("konto");
+      besked(fejltekst(svar));
+      return null;
+    }
+    return svar;
+  }
+
+  document.getElementById("ka-start").addEventListener("click", async () => {
+    if (adminAktiv) return gaaTil("admin");
+    besked("");
+    const svar = await kald("admin-kode", { token: localStorage.getItem(LAGER) });
+    if (!svar.ok) return besked(fejltekst(svar));
+    document.getElementById("ka-start").hidden = true;
+    document.getElementById("ka-form").hidden = false;
+    document.getElementById("ka-tekst").textContent = "Vi har sendt en kode til din e-mail (tjek også spam). Skriv den herunder.";
+    document.getElementById("ka-kode").focus();
+  });
+
+  async function visAdmin(h) {
+    if (!localStorage.getItem(LAGER)) return vis("login");
+    vis("admin");
+    document.getElementById("fa-kunder").classList.toggle("valgt", h !== "admin-log");
+    document.getElementById("fa-log").classList.toggle("valgt", h === "admin-log");
+    boks().replaceChildren(el("p", { className: "daempet" }, "Henter ..."));
+    const m = /^admin-(\d+)$/.exec(h);
+    if (h === "admin-log") return adminLog("");
+    if (m) return adminKonto(+m[1]);
+    return adminKunder();
+  }
+
+  async function adminKunder() {
+    const svar = await adminKald("admin-oversigt");
+    if (!svar) return;
+    const soeg = el("input", { type: "search", placeholder: "Søg på e-mail eller navn" });
+    const tb = el("div");
+    const tegn = () => {
+      const q = soeg.value.trim().toLowerCase();
+      const raekker = svar.konti.filter(k => !q || k.email.includes(q) || (k.navn || "").toLowerCase().includes(q)).map(k => {
+        const r = el("tr", { className: "klik" },
+          el("td", null, el("b", null, k.email), k.admin ? el("span", { className: "pille spaerret" }, "ADMIN") : null),
+          el("td", null, k.navn || "–"),
+          el("td", { className: "daempet" }, LOGIN[k.login] || k.login),
+          el("td", null, `${k.aktive} aktiv${k.aktive === 1 ? "" : "e"} / ${k.licenser}`),
+          el("td", { className: "daempet" }, dato(k.oprettet)));
+        r.onclick = () => gaaTil("admin-" + k.id);
+        return r;
+      });
+      tb.replaceChildren(raekker.length ? tabel(["E-mail", "Navn", "Login", "Licenser", "Oprettet"], raekker)
+        : el("p", { className: "daempet" }, "Ingen konti matcher."));
+    };
+    soeg.oninput = tegn;
+    tegn();
+    boks().replaceChildren(
+      svar.email_ok ? "" : el("div", { className: "besked fejl" }, "E-mail er ikke sat op på serveren - mails lægges i udbakken."),
+      el("div", { className: "kort" },
+        el("div", { className: "felter", style: "margin-bottom:14px" }, el("div", null, soeg),
+          el("div", { className: "daempet", style: "flex:0 0 auto" }, `${svar.konti.length} konti`)),
+        tb));
+  }
+
+  async function adminGoer(data, id) {
+    const svar = await adminKald("admin-handling", data);
+    if (!svar) return;
+    await adminKonto(id);
+    besked(svar.ok ? svar.besked : (svar.besked || fejltekst(svar)), svar.ok);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function adminKonto(id) {
+    const svar = await adminKald("admin-konto", { id });
+    if (!svar) return;
+    if (!svar.ok) return boks().replaceChildren(el("p", null, fejltekst(svar)));
+    const k = svar.konto;
+    const felt = (navn, label, type, vaerdi, ekstra) => el("div", null, el("label", null, label),
+      el("input", { name: navn, type, value: vaerdi, ...(ekstra || {}) }));
+    const ny = el("form", { className: "felter" },
+      felt("dage", "Gyldig i dage (0 = altid)", "number", "365", { min: 0, max: 3650 }),
+      felt("max", "Max computere", "number", "1", { min: 1, max: 20 }),
+      felt("note", "Note (valgfri)", "text", "", { maxLength: 100 }),
+      el("button", null, "Opret og send licens"));
+    ny.onsubmit = ev => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(ny));
+      adminGoer({ handling: "opret_licens", id, dage: +d.dage, max: +d.max, note: d.note }, id);
+    };
+
+    const licenser = svar.licenser.map(l => {
+      const knap = (tekst, handling, ekstra, spoerg) => {
+        const b = el("button", { type: "button", className: "sek lille" }, tekst);
+        b.onclick = () => (!spoerg || confirm(spoerg)) && adminGoer({ handling, licens_id: l.id, ...(ekstra || {}) }, id);
+        return b;
+      };
+      const dage = el("input", { type: "number", value: 30, min: 1, max: 3650, style: "width:90px;padding:8px" });
+      const forlaeng = el("button", { type: "button", className: "sek lille" }, "Forlæng");
+      forlaeng.onclick = () => adminGoer({ handling: "extend", licens_id: l.id, dage: +dage.value }, id);
+      return el("div", { className: "licens" },
+        el("div", null, el("span", { className: "kode" }, l.kode), el("span", { className: "pille " + l.status }, STATUS[l.status] || l.status)),
+        el("div"),
+        el("div", { className: "detalje" },
+          `${l.udloeb ? "Udløber " + dato(l.udloeb) : "Udløber aldrig"} · ${l.enheder.length}/${l.max_enheder} computere · oprettet ${dato(l.oprettet)}`
+          + (l.note ? " · " + l.note : ""),
+          ...l.enheder.map(x => el("div", null, `Computer ${x.id}… · først ${dato(x.foerste, 1)} · sidst set ${dato(x.sidste, 1)}`)),
+          el("div", { className: "knapper" },
+            knap("Send på e-mail", "send"),
+            l.status === "spaerret" ? knap("Åbn igen", "unrevoke") : knap("Spær", "revoke", null, `Spær ${l.kode}? Appen holder op med at beskytte, når den tjekker licensen næste gang.`),
+            knap("Nulstil computere", "reset", null, "Nulstil computerne? Så kan koden aktiveres på nye computere."),
+            l.udloeb ? dage : null, l.udloeb ? forlaeng : null)));
+    });
+
+    const log = svar.log.map(h => el("tr", null, el("td", { className: "daempet", style: "white-space:nowrap" }, dato(h.tid, 1)),
+      el("td", null, h.tekst), el("td", { className: "daempet" }, h.detalje)));
+
+    boks().replaceChildren(
+      el("p", null, el("a", { href: "#admin" }, "← Alle kunder")),
+      el("div", { className: "kort" },
+        el("h2", { style: "margin:0;font-size:22px" }, k.email),
+        el("p", { className: "daempet", style: "margin:4px 0 0" },
+          `${k.navn || "Intet navn"} · ${LOGIN[k.login] || k.login} · oprettet ${dato(k.oprettet)}`)),
+      el("div", { className: "kort", style: "margin-top:16px" }, el("h3", { style: "margin:0 0 12px" }, "Ny licens"), ny,
+        el("p", { className: "info" }, "Licenskoden bliver sendt til kundens e-mail med det samme.")),
+      el("div", { className: "kort", style: "margin-top:16px" }, el("h3", { style: "margin:0 0 6px" }, "Licenser"),
+        licenser.length ? el("div", null, ...licenser) : el("p", { className: "info" }, "Ingen licenser endnu.")),
+      el("div", { className: "kort", style: "margin-top:16px" }, el("h3", { style: "margin:0 0 10px" }, "Log for kontoen"),
+        log.length ? tabel(["Tid", "Hændelse", "Detaljer"], log) : el("p", { className: "info" }, "Ingen hændelser.")),
+      el("p", { className: "info" }, "Sletning af konti kan kun gøres i adminpanelet på PC'en."));
+  }
+
+  async function adminLog(q) {
+    const svar = await adminKald("admin-log", { q });
+    if (!svar) return;
+    const soeg = el("input", { type: "search", placeholder: "Søg på e-mail, licenskode eller hændelse", value: q });
+    soeg.onkeydown = ev => { if (ev.key === "Enter") adminLog(soeg.value); };
+    const raekker = svar.log.map(h => el("tr", null,
+      el("td", { className: "daempet", style: "white-space:nowrap" }, dato(h.tid, 1)),
+      el("td", null, h.account_id ? el("a", { href: "#admin-" + h.account_id }, h.email) : (h.email || "–")),
+      el("td", null, h.tekst), el("td", { className: "daempet" }, h.detalje)));
+    const sb = el("button", { type: "button", className: "lille" }, "Søg");
+    sb.onclick = () => adminLog(soeg.value);
+    boks().replaceChildren(el("div", { className: "kort" },
+      el("div", { className: "felter", style: "margin-bottom:14px" }, el("div", null, soeg), sb),
+      raekker.length ? tabel(["Tid", "Konto", "Hændelse", "Detaljer"], raekker) : el("p", { className: "info" }, "Ingen hændelser.")));
+    soeg.focus();
+  }
+
   function rute() {
     const h = location.hash.slice(1);
+    if (h.startsWith("admin")) return visAdmin(h);
     if (["opret", "glemt", "login"].includes(h)) return vis(h);
     if ((h === "bekraeft" || h === "nulstil") && email) return vis(h);
     visKonto();
