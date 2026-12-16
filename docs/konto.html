@@ -74,6 +74,12 @@
   .rul .tabel { min-width: 560px; }
   .trin { margin: 0; padding-left: 20px; color: var(--daempet); }
   .trin li { margin: 6px 0; }
+  label.flueben { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; color: var(--tekst); cursor: pointer; }
+  label.flueben input { width: 18px; height: 18px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--accent); }
+  .person { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 0; border-top: 1px solid var(--kant); overflow-wrap: anywhere; }
+  .person .knapper { margin-top: 0; }
+  .person .pille { margin-left: 0; }
   .to { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   /* admin */
   main.admin { max-width: 1060px; }
@@ -136,6 +142,9 @@
       <input id="o-email" name="email" type="email" autocomplete="email" required>
       <label for="o-kode">Adgangskode (mindst 8 tegn)</label>
       <input id="o-kode" name="adgangskode" type="password" autocomplete="new-password" minlength="8" required>
+      <label class="flueben"><input type="checkbox" name="accepter_deling" value="ja" required>
+        <span>Jeg accepterer, at Gamexcs admins og de værger, jeg selv inviterer, altid kan se, om min beskyttelse er slået
+          til, og hvornår appen sidst meldte sig. De kan ikke se, hvad jeg laver på computeren.</span></label>
       <button>Opret konto</button>
       <p class="info">Vi sender en kode til din e-mail for at bekræfte, at den er din.
         Din adgangskode gemmes aldrig som tekst.</p>
@@ -208,16 +217,30 @@
       <div id="k-licenser"></div>
     </div>
     <div class="kort" style="margin-top:16px">
-      <h2 style="margin:0 0 6px;font-size:20px">Lad andre følge med <span class="pille graa" id="kd-pille">Slået fra</span></h2>
-      <p class="info" style="margin:0 0 10px">Det er frivilligt. Slår du det til, kan Gamexcs admins (fx din værge eller
-        rådgiver, hvis de er admin) se, om din beskyttelse er slået til.</p>
+      <h2 style="margin:0 0 6px;font-size:20px">Min værge</h2>
+      <p class="info" style="margin:0 0 10px">Inviter en, du stoler på, fx en pårørende eller rådgiver. Så kan de følge med i,
+        om din beskyttelse er slået til.</p>
       <ul class="trin">
-        <li><b>De kan se:</b> dit navn, din e-mail, om beskyttelsen er slået til, og hvornår appen sidst meldte sig.</li>
+        <li><b>Din værge og Gamexcs admins kan se:</b> dit navn, din e-mail, om beskyttelsen er slået til, og hvornår appen sidst meldte sig.</li>
         <li><b>De kan ikke se:</b> din skærm, hvad du laver, hvad der er blokeret, eller din fremgang.</li>
-        <li>Kun den seneste status gemmes, ingen historik. Slår du det fra, slettes den med det samme. Det bliver
-          noteret i loggen, hvornår du slår delingen til og fra.</li>
+        <li>Delingen er altid slået til. Kun den seneste status gemmes, ingen historik.</li>
+        <li>Du kan fjerne en værge igen. Værgen får så besked på e-mail.</li>
       </ul>
-      <button type="button" class="sek" id="kd-knap">Del min status</button>
+      <div id="kv-accept" hidden>
+        <p class="info">Din konto er fra før, vi indførte det her. Accepter det for at kunne invitere en værge.</p>
+        <button type="button" id="kv-accepter">Jeg accepterer, at min status deles</button>
+      </div>
+      <div id="kv-liste" style="margin-top:14px"></div>
+      <form id="kv-form" class="felter" data-handling="invitervaerge" style="margin-top:14px">
+        <div><label for="kv-email">Værgens e-mail</label><input id="kv-email" name="email" type="email" autocomplete="off" required></div>
+        <button>Send invitation</button>
+      </form>
+    </div>
+    <div class="kort" id="kf-kort" hidden style="margin-top:16px">
+      <h2 style="margin:0 0 6px;font-size:20px">Personer, jeg er værge for</h2>
+      <div id="kf-liste"></div>
+      <p class="info">Appen melder sig, når beskyttelsen slås til eller fra, og ellers hver 6. time. "Ikke set" kan betyde, at
+        computeren er slukket eller uden internet, men også at appen er fjernet.</p>
     </div>
     <div class="kort" style="margin-top:16px">
       <h2 style="margin:0 0 10px;font-size:20px">Sådan bruger du Gamexc</h2>
@@ -259,6 +282,10 @@
     forkert_kode: "Koden passer ikke. Tjek mailen og prøv igen.",
     kode_udloebet: "Koden er udløbet eller brugt for mange gange. Bed om en ny.",
     allerede_bekraeftet: "Din e-mail er allerede bekræftet. Du kan logge ind.",
+    egen_email: "Du kan ikke være din egen værge. Skriv en andens e-mail.",
+    accept_mangler: "Du skal først acceptere, at din status deles.",
+    allerede_vaerge: "Personen er allerede din værge.",
+    for_mange_vaerger: "Du kan højst have 3 værger. Fjern en af dem først.",
     for_mange_forsoeg: "For mange forsøg. Vent lidt, og prøv igen.",
     ikke_logget_ind: "Du er blevet logget ud. Log ind igen.",
     serverfejl: "Der skete en fejl på serveren. Prøv igen om lidt.",
@@ -299,7 +326,7 @@
     document.getElementById("b-email").textContent = email;
     document.getElementById("n-email").textContent = email;
     const foerste = document.querySelector("#v-" + navn + " input");
-    if (foerste && !foerste.value) foerste.focus();
+    if (foerste && !foerste.value && navn !== "konto") foerste.focus();
   }
 
   // Skift side uden at udløse hashchange (så en besked, der lige er vist, bliver stående)
@@ -332,7 +359,7 @@
     document.getElementById("ka-tekst").textContent = svar.admin_aktiv
       ? "Admin er åben." : "Af sikkerhedshensyn sender vi en kode til din e-mail, hver gang du åbner admin.";
     document.getElementById("k-email").textContent = svar.email;
-    visDeling(!!svar.deler_status);
+    visVaerger(svar);
     const boks = document.getElementById("k-licenser");
     boks.replaceChildren();
     if (!svar.licenser.length) {
@@ -370,24 +397,57 @@
     }
   }
 
-  let deler = false;
-  function visDeling(til) {
-    deler = til;
-    const p = document.getElementById("kd-pille");
-    p.textContent = til ? "Slået til" : "Slået fra";
-    p.className = "pille " + (til ? "aktiv" : "graa");
-    document.getElementById("kd-knap").textContent = til ? "Stop deling, og slet min status" : "Del min status";
-  }
-  document.getElementById("kd-knap").addEventListener("click", async ev => {
-    ev.target.disabled = true;
-    const svar = await kald("del-status", { token: localStorage.getItem(LAGER), til: !deler });
-    ev.target.disabled = false;
-    if (!svar.ok) return besked(fejltekst(svar));
-    visDeling(svar.deler_status);
-    besked(svar.deler_status
-      ? "Du deler nu din status. Den vises, næste gang appen melder sig (inden for 6 timer, kræver Gamexc 1.7.0)."
-      : "Du deler ikke længere din status, og den er slettet.", true);
+  // ------------------------------ værger ------------------------------
+  async function vaergeKald(data, tekst) {
+    const svar = await kald("vaerge", { token: localStorage.getItem(LAGER), ...data });
+    if (svar.ok || svar.fejl === "findes_ikke") await visKonto();      // listen kan være ændret et andet sted
+    besked(svar.ok ? tekst : fejltekst(svar), svar.ok);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    return svar.ok;
+  }
+  function lilleKnap(tekst, handling, primaer) {
+    const b = el("button", { type: "button", className: primaer ? "lille" : "sek lille" }, tekst);
+    b.onclick = async () => { b.disabled = true; try { await handling(); } finally { b.disabled = false; } };
+    return b;
+  }
+  function visVaerger(svar) {
+    const mine = svar.vaerger || [], andre = svar.vaerge_for || [];
+    document.getElementById("kv-accept").hidden = !!svar.deler_status;
+    document.getElementById("kv-form").hidden = !svar.deler_status || mine.length >= (svar.max_vaerger || 3);
+    document.getElementById("kv-liste").replaceChildren(...mine.map(v => el("div", { className: "person" },
+      el("div", null, el("div", null, v.email),
+        el("span", { className: "pille " + (v.accepteret ? "aktiv" : "udloebet") }, v.accepteret ? "Følger med" : "Afventer svar")),
+      el("div", { className: "knapper" },
+        v.accepteret ? null : lilleKnap("Send igen", () => vaergeKald({ handling: "inviter", email: v.email }, `Invitationen er sendt igen til ${v.email}.`)),
+        lilleKnap(v.accepteret ? "Fjern" : "Træk tilbage", async () => {
+          if (v.accepteret && !confirm(`Fjern ${v.email} som værge? De får besked på e-mail.`)) return;
+          await vaergeKald({ handling: "fjern", id: v.id }, `${v.email} er fjernet.`);
+        })))));
+    document.getElementById("kf-kort").hidden = !andre.length;
+    document.getElementById("kf-liste").replaceChildren(...andre.map(p => {
+      const status = !p.accepteret ? [el("div", { className: "daempet" }, "vil gerne have dig som værge")]
+        : p.computere.length ? p.computere.map(c => {
+          const s = BESKYT[c.status] || BESKYT.ukendt;
+          return el("div", { style: "margin-top:6px" }, el("span", { className: "pille " + s[1] }, s[0]),
+            el("span", { className: "daempet", style: "font-size:14px;margin-left:10px" },
+              (c.sidst ? "Sidst meldt " + dato(c.sidst, 1) : "Ikke meldt endnu")
+              + (p.computere.length > 1 ? ` · computer ${c.id.slice(0, 4)}` : "")
+              + (c.licens !== "aktiv" ? ` · licens: ${(STATUS[c.licens] || c.licens).toLowerCase()}` : "")));
+        }) : [el("div", { className: "daempet" }, "Har ikke installeret appen endnu")];
+      return el("div", { className: "person" },
+        el("div", null, el("b", null, p.navn || p.email), p.navn ? el("div", { className: "daempet" }, p.email) : null, ...status),
+        el("div", { className: "knapper" },
+          p.accepteret ? null : lilleKnap("Accepter", () => vaergeKald({ handling: "accepter", id: p.id }, `Du er nu værge for ${p.email}.`), true),
+          lilleKnap(p.accepteret ? "Stop som værge" : "Nej tak", async () => {
+            if (p.accepteret && !confirm(`Vil du ikke længere være værge for ${p.email}?`)) return;
+            await vaergeKald({ handling: "stop", id: p.id }, "Det er gemt.");
+          })));
+    }));
+  }
+  document.getElementById("kv-accepter").addEventListener("click", async () => {
+    const svar = await kald("del-status", { token: localStorage.getItem(LAGER), til: true });
+    if (svar.ok) await visKonto();
+    besked(svar.ok ? "Tak. Nu kan du invitere en værge." : fejltekst(svar), svar.ok);
   });
 
   const handlinger = {
@@ -404,7 +464,8 @@
     },
     async opret(d) {
       email = d.email.trim();
-      const svar = await kald("opret", { email, navn: d.navn.trim(), adgangskode: d.adgangskode });
+      const svar = await kald("opret", { email, navn: d.navn.trim(), adgangskode: d.adgangskode,
+        accepter_deling: d.accepter_deling === "ja" });
       if (!svar.ok) return besked(fejltekst(svar));
       sessionStorage.setItem("gamexc_email", email);
       gaaTil("bekraeft");
@@ -414,6 +475,10 @@
       const svar = await kald("bekraeft", { email, kode: d.kode });
       if (svar.ok) { besked("Din e-mail er bekræftet. Velkommen!", true); return logget_ind(svar.token); }
       besked(fejltekst(svar));
+    },
+    async invitervaerge(d) {
+      if (await vaergeKald({ handling: "inviter", email: d.email.trim() }, `Invitationen er sendt til ${d.email.trim()}.`))
+        document.getElementById("kv-form").reset();
     },
     async glemt(d) {
       email = d.email.trim();
@@ -550,11 +615,12 @@
       el("div", { className: "topkonto", style: "margin-bottom:12px" },
         el("div", null, el("h3", { style: "margin:0 0 4px" }, "Er beskyttelsen slået til?"),
           el("p", { className: "info", style: "margin:0" },
-            "Her står kun dem, der selv har slået deling til under Min konto. "
-            + (svar.deler_ikke === 1 ? "1 konto deler ikke." : `${svar.deler_ikke} konti deler ikke.`))),
+            svar.deler_ikke === 0 ? "Alle konti deler deres status."
+            : (svar.deler_ikke === 1 ? "1 ældre konto" : `${svar.deler_ikke} ældre konti`)
+              + " har ikke accepteret deling under Min konto endnu og vises derfor ikke.")),
         opdater),
       raekker.length ? tabel(["Person", "Beskyttelse", "Sidst meldt", "Computer"], raekker)
-        : el("p", { className: "info" }, "Ingen deler deres status endnu."),
+        : el("p", { className: "info" }, "Ingen at vise endnu."),
       el("p", { className: "info" },
         "Appen melder sig, når beskyttelsen slås til eller fra, og ellers hver 6. time. \"Ikke set\" betyder ikke "
         + "nødvendigvis, at noget er galt: computeren kan være slukket eller uden internet, men appen kan også være fjernet.")));
@@ -668,7 +734,7 @@
           ? "Personen er admin og kan se og ændre alle kunder."
           : k.login === "bekraeftet"
             ? "En admin kan se alle kunder, deres log og status, og kan oprette og slette licenser og konti. "
-              + "Kun du kan give og fjerne admin. Giv det kun til nogen, der skal hjælpe med at drive Gamexc."
+              + "Kun du kan give og fjerne admin. Giv det kun til nogen, der skal hjælpe med at drive Gamexc. Værger skal ikke være admin: dem inviterer brugeren selv."
             : "Personen skal først oprette et login og bekræfte sin e-mail, før de kan blive admin."),
         k.admin || k.login === "bekraeftet" ? b : null);
     }
