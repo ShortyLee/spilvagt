@@ -68,6 +68,10 @@
   .pille.aktiv { background: rgba(46, 204, 113, .15); color: var(--groen); }
   .pille.udloebet { background: rgba(245, 166, 35, .15); color: var(--orange); }
   .pille.spaerret { background: rgba(255, 90, 95, .15); color: var(--roed); }
+  .pille.graa { background: #24242f; color: var(--daempet); }
+  td .pille { margin-left: 0; white-space: nowrap; }
+  td b + .pille { margin-left: 10px; }
+  .rul .tabel { min-width: 560px; }
   .trin { margin: 0; padding-left: 20px; color: var(--daempet); }
   .trin li { margin: 6px 0; }
   .to { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
@@ -204,6 +208,18 @@
       <div id="k-licenser"></div>
     </div>
     <div class="kort" style="margin-top:16px">
+      <h2 style="margin:0 0 6px;font-size:20px">Lad andre følge med <span class="pille graa" id="kd-pille">Slået fra</span></h2>
+      <p class="info" style="margin:0 0 10px">Det er frivilligt. Slår du det til, kan Gamexcs admins (fx din værge eller
+        rådgiver, hvis de er admin) se, om din beskyttelse er slået til.</p>
+      <ul class="trin">
+        <li><b>De kan se:</b> dit navn, din e-mail, om beskyttelsen er slået til, og hvornår appen sidst meldte sig.</li>
+        <li><b>De kan ikke se:</b> din skærm, hvad du laver, hvad der er blokeret, eller din fremgang.</li>
+        <li>Kun den seneste status gemmes, ingen historik. Slår du det fra, slettes den med det samme. Det bliver
+          noteret i loggen, hvornår du slår delingen til og fra.</li>
+      </ul>
+      <button type="button" class="sek" id="kd-knap">Del min status</button>
+    </div>
+    <div class="kort" style="margin-top:16px">
       <h2 style="margin:0 0 10px;font-size:20px">Sådan bruger du Gamexc</h2>
       <ol class="trin">
         <li>Hent og installer Gamexc.</li>
@@ -223,7 +239,7 @@
       <div><h1>Admin</h1><p class="under" style="margin:0">Åben i 2 timer ad gangen. Alt, du gør her, bliver logget.</p></div>
       <a class="knap sek lille" href="#konto" style="width:auto;margin:0">← Min konto</a>
     </div>
-    <div class="faner"><a href="#admin" id="fa-kunder">Kunder</a><a href="#admin-log" id="fa-log">Log</a></div>
+    <div class="faner"><a href="#admin" id="fa-kunder">Kunder</a><a href="#admin-status" id="fa-status">Følg med</a><a href="#admin-log" id="fa-log">Log</a></div>
     <div id="a-indhold"></div>
   </section>
 </main>
@@ -316,6 +332,7 @@
     document.getElementById("ka-tekst").textContent = svar.admin_aktiv
       ? "Admin er åben." : "Af sikkerhedshensyn sender vi en kode til din e-mail, hver gang du åbner admin.";
     document.getElementById("k-email").textContent = svar.email;
+    visDeling(!!svar.deler_status);
     const boks = document.getElementById("k-licenser");
     boks.replaceChildren();
     if (!svar.licenser.length) {
@@ -352,6 +369,26 @@
       boks.append(raekke);
     }
   }
+
+  let deler = false;
+  function visDeling(til) {
+    deler = til;
+    const p = document.getElementById("kd-pille");
+    p.textContent = til ? "Slået til" : "Slået fra";
+    p.className = "pille " + (til ? "aktiv" : "graa");
+    document.getElementById("kd-knap").textContent = til ? "Stop deling, og slet min status" : "Del min status";
+  }
+  document.getElementById("kd-knap").addEventListener("click", async ev => {
+    ev.target.disabled = true;
+    const svar = await kald("del-status", { token: localStorage.getItem(LAGER), til: !deler });
+    ev.target.disabled = false;
+    if (!svar.ok) return besked(fejltekst(svar));
+    visDeling(svar.deler_status);
+    besked(svar.deler_status
+      ? "Du deler nu din status. Den vises, næste gang appen melder sig (inden for 6 timer, kræver Gamexc 1.7.0)."
+      : "Du deler ikke længere din status, og den er slettet.", true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   const handlinger = {
     async login(d) {
@@ -471,13 +508,56 @@
   async function visAdmin(h) {
     if (!localStorage.getItem(LAGER)) return vis("login");
     vis("admin");
-    document.getElementById("fa-kunder").classList.toggle("valgt", h !== "admin-log");
+    document.getElementById("fa-kunder").classList.toggle("valgt", h !== "admin-log" && h !== "admin-status");
+    document.getElementById("fa-status").classList.toggle("valgt", h === "admin-status");
     document.getElementById("fa-log").classList.toggle("valgt", h === "admin-log");
     boks().replaceChildren(el("p", { className: "daempet" }, "Henter ..."));
     const m = /^admin-(\d+)$/.exec(h);
     if (h === "admin-log") return adminLog("");
+    if (h === "admin-status") return adminStatus();
     if (m) return adminKonto(+m[1]);
     return adminKunder();
+  }
+
+  // [tekst, farve, rækkefølge] - dem, der kræver opmærksomhed, står øverst
+  const BESKYT = {
+    slukket: ["Slået fra", "spaerret", 0],
+    stille: ["Ikke set i over et døgn", "udloebet", 1],
+    ukendt: ["Venter på appen", "graa", 2],
+    aktiv: ["Slået til", "aktiv", 3],
+  };
+  async function adminStatus() {
+    const svar = await adminKald("admin-status");
+    if (!svar) return;
+    if (!svar.ok) return boks().replaceChildren(el("p", null, fejltekst(svar)));
+    // Én linje pr. computer. Har personen ingen computer endnu, vises én linje uden.
+    const linjer = svar.personer.flatMap(p => (p.computere.length ? p.computere : [null])
+      .map(c => ({ p, c, s: BESKYT[c ? c.status : "ukendt"] || BESKYT.ukendt })));
+    linjer.sort((a, b) => a.s[2] - b.s[2] || a.p.email.localeCompare(b.p.email));
+    const raekker = linjer.map(({ p, c, s }) => {
+      const r = el("tr", { className: "klik" },
+        el("td", null, el("b", null, p.navn || p.email), p.navn ? el("div", { className: "daempet" }, p.email) : null),
+        el("td", null, el("span", { className: "pille " + s[1] }, s[0]),
+          c && c.licens !== "aktiv" ? el("div", { className: "daempet" }, "Licens: " + (STATUS[c.licens] || c.licens)) : null),
+        el("td", { className: "daempet" }, c && c.sidst ? dato(c.sidst, 1) : "–"),
+        el("td", { className: "daempet" }, c ? c.id + "…" : "Ingen computer endnu"));
+      r.onclick = () => gaaTil("admin-" + p.id);
+      return r;
+    });
+    const opdater = el("button", { type: "button", className: "sek lille" }, "Opdater");
+    opdater.onclick = adminStatus;
+    boks().replaceChildren(el("div", { className: "kort" },
+      el("div", { className: "topkonto", style: "margin-bottom:12px" },
+        el("div", null, el("h3", { style: "margin:0 0 4px" }, "Er beskyttelsen slået til?"),
+          el("p", { className: "info", style: "margin:0" },
+            "Her står kun dem, der selv har slået deling til under Min konto. "
+            + (svar.deler_ikke === 1 ? "1 konto deler ikke." : `${svar.deler_ikke} konti deler ikke.`))),
+        opdater),
+      raekker.length ? tabel(["Person", "Beskyttelse", "Sidst meldt", "Computer"], raekker)
+        : el("p", { className: "info" }, "Ingen deler deres status endnu."),
+      el("p", { className: "info" },
+        "Appen melder sig, når beskyttelsen slås til eller fra, og ellers hver 6. time. \"Ikke set\" betyder ikke "
+        + "nødvendigvis, at noget er galt: computeren kan være slukket eller uden internet, men appen kan også være fjernet.")));
   }
 
   async function adminKunder() {
@@ -489,7 +569,7 @@
       const q = soeg.value.trim().toLowerCase();
       const raekker = svar.konti.filter(k => !q || k.email.includes(q) || (k.navn || "").toLowerCase().includes(q)).map(k => {
         const r = el("tr", { className: "klik" },
-          el("td", null, el("b", null, k.email), k.admin ? el("span", { className: "pille spaerret" }, "ADMIN") : null),
+          el("td", null, el("b", null, k.email), k.admin ? el("span", { className: "pille spaerret" }, k.ejer ? "EJER" : "ADMIN") : null),
           el("td", null, k.navn || "–"),
           el("td", { className: "daempet" }, LOGIN[k.login] || k.login),
           el("td", null, `${k.aktive} aktiv${k.aktive === 1 ? "" : "e"} / ${k.licenser}`),
@@ -574,13 +654,33 @@
       besked(svar.besked, true);
     };
 
+    // Admin-adgang: kun ejeren ser kortet, og serveren tjekker det igen
+    let adminkort = null;
+    if (svar.jeg_er_ejer && !k.ejer) {
+      const b = el("button", { type: "button", className: k.admin ? "fare" : "lille" }, k.admin ? "Fjern admin" : "Giv admin");
+      b.onclick = () => confirm(k.admin
+        ? `Fjern admin fra ${k.email}? Det virker med det samme.`
+        : `Gør ${k.email} til admin? Personen kan så se ALLE kunder og deres log, oprette og slette licenser og slette konti.`)
+        && adminGoer({ handling: k.admin ? "fjern_admin" : "giv_admin", id }, id);
+      adminkort = el("div", { className: "kort adminkort", style: "margin-top:16px" },
+        el("h3", { style: "margin:0 0 6px" }, "Admin-adgang"),
+        el("p", { className: "info", style: "margin:0 0 12px" }, k.admin
+          ? "Personen er admin og kan se og ændre alle kunder."
+          : k.login === "bekraeftet"
+            ? "En admin kan se alle kunder, deres log og status, og kan oprette og slette licenser og konti. "
+              + "Kun du kan give og fjerne admin. Giv det kun til nogen, der skal hjælpe med at drive Gamexc."
+            : "Personen skal først oprette et login og bekræfte sin e-mail, før de kan blive admin."),
+        k.admin || k.login === "bekraeftet" ? b : null);
+    }
+
     const log = svar.log.map(h => el("tr", null, el("td", { className: "daempet", style: "white-space:nowrap" }, dato(h.tid, 1)),
       el("td", null, h.tekst), el("td", { className: "daempet" }, h.detalje)));
 
     boks().replaceChildren(
       el("p", null, el("a", { href: "#admin" }, "← Alle kunder")),
       el("div", { className: "kort" },
-        el("h2", { style: "margin:0;font-size:22px" }, k.email),
+        el("h2", { style: "margin:0;font-size:22px" }, k.email,
+          k.admin ? el("span", { className: "pille spaerret" }, k.ejer ? "EJER" : "ADMIN") : null),
         el("p", { className: "daempet", style: "margin:4px 0 0" },
           `${k.navn || "Intet navn"} · ${LOGIN[k.login] || k.login} · oprettet ${dato(k.oprettet)}`)),
       el("div", { className: "kort", style: "margin-top:16px" }, el("h3", { style: "margin:0 0 12px" }, "Ny licens"), ny,
@@ -589,6 +689,7 @@
         licenser.length ? el("div", null, ...licenser) : el("p", { className: "info" }, "Ingen licenser endnu.")),
       el("div", { className: "kort", style: "margin-top:16px" }, el("h3", { style: "margin:0 0 10px" }, "Log for kontoen"),
         log.length ? tabel(["Tid", "Hændelse", "Detaljer"], log) : el("p", { className: "info" }, "Ingen hændelser.")),
+      adminkort || "",
       el("div", { className: "kort farezone", style: "margin-top:16px" },
         el("h3", { style: "margin:0 0 6px" }, "Slet konto"),
         el("p", { className: "info", style: "margin:0 0 12px" },
