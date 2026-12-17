@@ -32,7 +32,8 @@
   }
   header.top .ramme { display: flex; align-items: center; gap: 28px; height: 64px; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--tekst); text-decoration: none; }
-  .logo img { width: auto; height: 46px; }
+  .logo { flex: none; }
+  .logo img { width: auto; max-width: none; height: 46px; }
   .hero-logo { width: min(440px, 100%); margin: 0 0 18px -10px; filter: drop-shadow(0 10px 30px rgba(224, 36, 44, .25)); }
   nav.menu { display: flex; gap: 22px; margin-left: auto; }
   nav.menu a { color: var(--daempet); text-decoration: none; font-size: 15px; white-space: nowrap; }
@@ -187,8 +188,8 @@
   footer a { color: var(--daempet); }
 
   .hero .ramme > *, .to > *, .hjaelp > *, .gitter > *, .floew > *, .point > *, .diagram > * { min-width: 0; }
-  @media (max-width: 1180px) { nav.menu a[href="#ocr"], nav.menu a[href="#opbygning"] { display: none; } }
-  @media (max-width: 980px) { nav.menu { display: none; } header.top a.logind { margin-left: auto; } }
+  @media (max-width: 1280px) { nav.menu a[href="#ocr"], nav.menu a[href="#opbygning"] { display: none; } }
+  @media (max-width: 1100px) { nav.menu { display: none; } header.top a.logind { margin-left: auto; } }
   @media (max-width: 420px) { header.top .ramme { gap: 16px; } header.top .knap.lille { padding: 8px 12px; font-size: 14px; } }
   @media (max-width: 1100px) and (min-width: 881px) {
     .floew { grid-template-columns: repeat(3, 1fr); }
@@ -221,6 +222,8 @@
       <a href="#kom-i-gang">Kom i gang</a>
       <a href="#privatliv">Privatliv</a>
       <a href="#spoergsmaal">Spørgsmål</a>
+      <a href="priser.html">Priser</a>
+      <a href="support.html">Support</a>
       <a href="#hjaelp">Hjælp</a>
     </nav>
     <a class="logind" href="konto.html">Log ind</a>
@@ -470,6 +473,7 @@
       <li>Vinduestitler gemmes som udgangspunkt ikke i loggen</li>
       <li>Loggen over blokeringer ligger kun på din computer</li>
       <li>Opdateringstjekket sender intet om dig</li>
+      <li>Afinstallerer du version 1.8.0 eller nyere, mens licensen er aktiv, bliver indstillinger og adgangskoden (hashet) liggende på din computer, så koden stadig gælder, hvis du installerer igen</li>
     </ul>
   </div>
 </section>
@@ -477,10 +481,19 @@
 <section id="spoergsmaal">
   <div class="ramme">
     <h2>Spørgsmål og svar</h2>
-    <p class="under">Kan du ikke finde svaret, så skriv til <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>.</p>
+    <p class="under">Kan du ikke finde svaret, så se <a href="support.html">Support og kontakt</a>.</p>
     <details>
       <summary>Kan jeg sætte Gamexc på pause?</summary>
       <p>Nej. Fra version 1.3.1 findes der ingen pause. Gamexc beskytter hele tiden, så længe licensen er aktiv.</p>
+    </details>
+    <details>
+      <summary>Hvad koster det?</summary>
+      <p>39 kr. for en måned eller 250 kr. for et år. Licensen bliver ikke fornyet af sig selv. <a href="priser.html">Se priser, og hvordan du køber</a>.</p>
+    </details>
+    <details>
+      <summary>Kan Gamexc afinstalleres?</summary>
+      <p>Ja. Fra version 1.8.0 skal adgangskoden bruges, hvis der er valgt en, så længe licensen er aktiv. Når licensen er udløbet, kan Gamexc fjernes uden koden.
+        Installerer du den igen, mens licensen er aktiv, gælder den samme adgangskode stadig. Har du selv administratorrettigheder på computeren, kan du i sidste ende altid fjerne programmer.</p>
     </details>
     <details>
       <summary>Hvorfor skal jeg have en konto?</summary>
@@ -531,7 +544,7 @@
 <section id="hent" class="hent">
   <div class="ramme">
     <h2>Klar til at komme i gang?</h2>
-    <p class="under">Hent installationsfilen, og <a href="konto.html#opret">opret en konto</a>. Spørgsmål? Skriv til <a href="mailto:tobiashoerbye@gmail.com">tobiashoerbye@gmail.com</a>.</p>
+    <p class="under">Hent installationsfilen, og <a href="konto.html#opret">opret en konto</a>. <a href="priser.html">Se priser</a>, eller få <a href="support.html">support</a>.</p>
     <a class="knap stor" href="https://github.com/ShortyLee/spilvagt/releases/latest/download/Gamexc-Setup.exe">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
       Hent Gamexc til Windows
@@ -544,7 +557,7 @@
 <footer>
   <div class="ramme">
     <span>Gamexc gør det sværere at spille, men kan ikke garantere fuld beskyttelse.</span>
-    <span><a href="https://github.com/ShortyLee/spilvagt">GitHub</a> · <a href="mailto:tobiashoerbye@gmail.com">Kontakt</a></span>
+    <span><a href="https://github.com/ShortyLee/spilvagt">GitHub</a> · <a href="priser.html">Priser</a> · <a href="support.html">Support og kontakt</a></span>
   </div>
 </footer>
 
