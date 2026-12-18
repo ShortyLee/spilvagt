@@ -239,7 +239,7 @@
     <div class="kort" id="kf-kort" hidden style="margin-top:16px">
       <h2 style="margin:0 0 6px;font-size:20px">Personer, jeg er værge for</h2>
       <div id="kf-liste"></div>
-      <p class="info">Appen melder sig, når beskyttelsen slås til eller fra, og ellers hver 6. time. "Ikke set" kan betyde, at
+      <p class="info">Appen melder sig, når beskyttelsen slås til eller fra, og ellers hvert kvarter. "Ikke set for nylig" betyder, at den ikke har meldt sig i over en time. Det kan betyde, at
         computeren er slukket eller uden internet, men også at appen er fjernet.</p>
     </div>
     <div class="kort" style="margin-top:16px">
@@ -587,7 +587,7 @@
   // [tekst, farve, rækkefølge] - dem, der kræver opmærksomhed, står øverst
   const BESKYT = {
     slukket: ["Slået fra", "spaerret", 0],
-    stille: ["Ikke set i over et døgn", "udloebet", 1],
+    stille: ["Ikke set for nylig", "udloebet", 1],
     ukendt: ["Venter på appen", "graa", 2],
     aktiv: ["Slået til", "aktiv", 3],
   };
@@ -622,7 +622,7 @@
       raekker.length ? tabel(["Person", "Beskyttelse", "Sidst meldt", "Computer"], raekker)
         : el("p", { className: "info" }, "Ingen at vise endnu."),
       el("p", { className: "info" },
-        "Appen melder sig, når beskyttelsen slås til eller fra, og ellers hver 6. time. \"Ikke set\" betyder ikke "
+        "Appen melder sig, når beskyttelsen slås til eller fra, og ellers hvert kvarter. \"Ikke set for nylig\" (over en time uden melding) betyder ikke "
         + "nødvendigvis, at noget er galt: computeren kan være slukket eller uden internet, men appen kan også være fjernet.")));
   }
 
