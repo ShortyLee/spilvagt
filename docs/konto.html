@@ -692,8 +692,11 @@
         return b;
       };
       const dage = el("input", { type: "number", value: 30, min: 1, max: 3650, style: "width:90px;padding:8px" });
-      const forlaeng = el("button", { type: "button", className: "sek lille" }, "Forlæng");
-      forlaeng.onclick = () => adminGoer({ handling: "extend", licens_id: l.id, dage: +dage.value }, id);
+      const fSamtykke = el("input", { type: "checkbox" });
+      const fLabel = el("label", { className: "flueben", style: "margin:0;font-size:14px;align-items:center", title: "Sæt kun flueben, hvis kunden skriftligt har bedt om forlængelsen med det samme og accepteret, at fortrydelsesretten bortfalder. Mailen bekræfter det så." },
+        fSamtykke, el("span", null, "Kunden har bedt om det med det samme"));
+      const forlaeng = el("button", { type: "button", className: "sek lille" }, "Forlæng og send mail");
+      forlaeng.onclick = () => adminGoer({ handling: "extend", licens_id: l.id, dage: +dage.value, samtykke: fSamtykke.checked }, id);
       return el("div", { className: "licens" },
         el("div", null, el("span", { className: "kode" }, l.kode), el("span", { className: "pille " + l.status }, STATUS[l.status] || l.status)),
         el("div"),
@@ -705,7 +708,7 @@
             knap("Send på e-mail", "send"),
             l.status === "spaerret" ? knap("Åbn igen", "unrevoke") : knap("Spær", "revoke", null, `Spær ${l.kode}? Appen holder op med at beskytte, når den tjekker licensen næste gang.`),
             knap("Nulstil computere", "reset", null, "Nulstil computerne? Så kan koden aktiveres på nye computere."),
-            l.udloeb ? dage : null, l.udloeb ? forlaeng : null,
+            l.udloeb ? dage : null, l.udloeb ? fLabel : null, l.udloeb ? forlaeng : null,
             knap("Slet licens", "delete", null, `Slet ${l.kode} permanent? Det kan ikke fortrydes. `
               + "Computere med koden holder op med at beskytte, når licensen tjekkes næste gang.", true))));
     });
