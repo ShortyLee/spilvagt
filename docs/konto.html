@@ -225,6 +225,7 @@
         <li><b>De kan ikke se:</b> din skærm, hvad du laver, hvad der er blokeret, eller din fremgang.</li>
         <li>Delingen er altid slået til. Kun den seneste status gemmes, ingen historik.</li>
         <li>Du kan fjerne en værge igen. Værgen får så besked på e-mail.</li>
+        <li><b>Du kan give en værge lov til at vælge din adgangskode</b> (sæt flueben ud for værgen). Så er det din værge, der kender koden, og du får besked, hver gang den bliver ændret. Du kan tage lov tilbage.</li>
       </ul>
       <div id="kv-accept" hidden>
         <p class="info">Din konto er fra før, vi indførte det her. Accepter det for at kunne invitere en værge.</p>
@@ -247,7 +248,7 @@
       <ol class="trin">
         <li>Hent og installer Gamexc.</li>
         <li>Log ind i appen med denne konto. Har du en licens, bliver den aktiveret af sig selv.</li>
-        <li>Lad en person, du stoler på, vælge adgangskoden under <em>Beskyttelse</em>.</li>
+        <li>Lad en person, du stoler på, vælge adgangskoden under <em>Beskyttelse</em>, eller giv din værge lov til at vælge den herfra.</li>
       </ol>
       <div class="to">
         <a class="knap" style="margin:0" href="https://github.com/ShortyLee/spilvagt/releases/latest/download/Gamexc-Setup.exe">Hent Gamexc til Windows</a>
@@ -289,6 +290,8 @@
     for_mange_forsoeg: "For mange forsøg. Vent lidt, og prøv igen.",
     ikke_logget_ind: "Du er blevet logget ud. Log ind igen.",
     serverfejl: "Der skete en fejl på serveren. Prøv igen om lidt.",
+    ikke_tilladt: "Du har ikke (længere) lov til at sætte adgangskoden for denne person.",
+    ugyldig: "Noget gik galt. Opdater siden, og prøv igen.",
   };
   const STATUS = { aktiv: "Aktiv", udloebet: "Udløbet", spaerret: "Spærret" };
 
@@ -416,7 +419,8 @@
     document.getElementById("kv-form").hidden = !svar.deler_status || mine.length >= (svar.max_vaerger || 3);
     document.getElementById("kv-liste").replaceChildren(...mine.map(v => el("div", { className: "person" },
       el("div", null, el("div", null, v.email),
-        el("span", { className: "pille " + (v.accepteret ? "aktiv" : "udloebet") }, v.accepteret ? "Følger med" : "Afventer svar")),
+        el("span", { className: "pille " + (v.accepteret ? "aktiv" : "udloebet") }, v.accepteret ? "Følger med" : "Afventer svar"),
+        v.accepteret ? kodeTilladelse(v) : null),
       el("div", { className: "knapper" },
         v.accepteret ? null : lilleKnap("Send igen", () => vaergeKald({ handling: "inviter", email: v.email }, `Invitationen er sendt igen til ${v.email}.`)),
         lilleKnap(v.accepteret ? "Fjern" : "Træk tilbage", async () => {
@@ -434,16 +438,93 @@
               + (p.computere.length > 1 ? ` · computer ${c.id.slice(0, 4)}` : "")
               + (c.licens !== "aktiv" ? ` · licens: ${(STATUS[c.licens] || c.licens).toLowerCase()}` : "")));
         }) : [el("div", { className: "daempet" }, "Har ikke installeret appen endnu")];
+      const kodeform = p.maa_saette_kode ? vaergeKodeForm(p) : null;
       return el("div", { className: "person" },
-        el("div", null, el("b", null, p.navn || p.email), p.navn ? el("div", { className: "daempet" }, p.email) : null, ...status),
+        el("div", null, el("b", null, p.navn || p.email), p.navn ? el("div", { className: "daempet" }, p.email) : null, ...status,
+          p.maa_saette_kode ? el("div", { className: "daempet", style: "font-size:14px;margin-top:6px" }, kodeStatus(p.kode)) : null,
+          kodeform),
         el("div", { className: "knapper" },
           p.accepteret ? null : lilleKnap("Accepter", () => vaergeKald({ handling: "accepter", id: p.id }, `Du er nu værge for ${p.email}.`), true),
+          p.maa_saette_kode ? lilleKnap("Sæt adgangskode", () => { kodeform.hidden = false; kodeform.querySelector("input").focus(); }, true) : null,
+          p.maa_saette_kode ? lilleKnap("Fjern adgangskode", async () => {
+            if (!confirm(`Fjern adgangskoden på ${p.email}s computer? Så kan beskyttelsen slås fra og indstillingerne ændres uden kode.`)) return;
+            await vaergeKald({ handling: "fjern_kode", id: p.id }, `Adgangskoden bliver fjernet, næste gang ${p.email}s computer melder sig.`);
+          }) : null,
           lilleKnap(p.accepteret ? "Stop som værge" : "Nej tak", async () => {
             if (p.accepteret && !confirm(`Vil du ikke længere være værge for ${p.email}?`)) return;
             await vaergeKald({ handling: "stop", id: p.id }, "Det er gemt.");
           })));
     }));
   }
+  // Personen giver (eller tager) en værges lov til at sætte adgangskoden
+  function kodeTilladelse(v) {
+    const boks = el("input", { type: "checkbox", checked: !!v.maa_saette_kode });
+    boks.onchange = async () => {
+      const til = boks.checked;
+      if (til && !confirm(`Giv ${v.email} lov til at vælge din adgangskode til Gamexc?\n\n`
+          + "Din værge kan så sætte, skifte og fjerne koden på din computer. Du skal bruge den kode, din værge vælger, "
+          + "for at slå beskyttelsen fra, ændre indstillingerne eller afinstallere. Du kan tage lov tilbage her.")) {
+        boks.checked = false;
+        return;
+      }
+      boks.disabled = true;
+      const ok = await vaergeKald({ handling: "kode_tilladelse", id: v.id, til },
+        til ? `${v.email} må nu sætte din adgangskode. De har fået besked på e-mail.`
+            : `${v.email} må ikke længere sætte din adgangskode.`);
+      if (!ok) { boks.checked = !til; boks.disabled = false; }
+    };
+    return el("label", { className: "flueben", style: "margin:8px 0 0;font-size:14px" }, boks,
+      el("span", null, "Må sætte min adgangskode"));
+  }
+
+  function kodeStatus(k) {
+    if (!k) return "Du har ikke sat en adgangskode endnu.";
+    const hvad = k.fjern ? "Du fjernede adgangskoden " : "Du satte en ny adgangskode ";
+    return hvad + dato(k.oprettet, 1) + (k.anvendt ? " · nået frem til computeren " + dato(k.anvendt, 1)
+      : " · venter på, at computeren melder sig");
+  }
+
+  // Samme hash som appen (core.lav_hash): PBKDF2-SHA256, 200.000 runder, 16 bytes salt.
+  // Selve koden forlader aldrig browseren.
+  async function lavKodeHash(kode) {
+    const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const noegle = await crypto.subtle.importKey("raw", new TextEncoder().encode(kode), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 200000 }, noegle, 256);
+    return { salt: hex(salt), hash: hex(bits) };
+  }
+
+  function vaergeKodeForm(p) {
+    const ny = el("input", { type: "password", autocomplete: "new-password", minLength: 4, required: true, placeholder: "Mindst 4 tegn" });
+    const igen = el("input", { type: "password", autocomplete: "new-password", minLength: 4, required: true });
+    const annuller = el("button", { type: "button", className: "sek" }, "Annuller");
+    const form = el("form", { className: "felter", hidden: true, style: "margin-top:10px" },
+      el("div", null, el("label", null, "Ny adgangskode"), ny),
+      el("div", null, el("label", null, "Gentag koden"), igen),
+      el("button", null, "Gem koden"), annuller,
+      el("p", { className: "info", style: "flex:1 1 100%;margin:0" },
+        "Koden bliver ikke sendt til os, kun en hash, som computeren kan tjekke koden mod. Husk koden godt: vi kan ikke finde den frem."));
+    annuller.onclick = () => { form.reset(); form.hidden = true; };
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      if (ny.value !== igen.value) return besked("De to koder er ikke ens.", false);
+      if (ny.value.length < 4) return besked("Koden skal være mindst 4 tegn.", false);
+      const knap = form.querySelector("button");
+      knap.disabled = true;
+      try {
+        const { salt, hash } = await lavKodeHash(ny.value);
+        await vaergeKald({ handling: "saet_kode", id: p.id, salt, hash },
+          `Koden er gemt. Den bliver sat, næste gang ${p.email}s computer melder sig (inden for et kvarter, hvis den er tændt).`);
+      } catch (e) {
+        besked("Din browser kunne ikke lave koden. Prøv en anden browser.", false);
+      } finally {
+        knap.disabled = false;
+        form.reset();
+      }
+    };
+    return form;
+  }
+
   document.getElementById("kv-accepter").addEventListener("click", async () => {
     const svar = await kald("del-status", { token: localStorage.getItem(LAGER), til: true });
     if (svar.ok) await visKonto();
