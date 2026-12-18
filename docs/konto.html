@@ -470,7 +470,7 @@
       boks.disabled = true;
       const ok = await vaergeKald({ handling: "kode_tilladelse", id: v.id, til },
         til ? `${v.email} må nu sætte din adgangskode. De har fået besked på e-mail.`
-            : `${v.email} må ikke længere sætte din adgangskode.`);
+            : `${v.email} må ikke længere sætte din adgangskode. Du kan selv skifte koden igen, når Gamexc har meldt sig.`);
       if (!ok) { boks.checked = !til; boks.disabled = false; }
     };
     return el("label", { className: "flueben", style: "margin:8px 0 0;font-size:14px" }, boks,
