@@ -675,11 +675,14 @@
       felt("dage", "Gyldig i dage (0 = altid)", "number", "365", { min: 0, max: 3650 }),
       felt("max", "Max computere", "number", "1", { min: 1, max: 20 }),
       felt("note", "Note (valgfri)", "text", "", { maxLength: 100 }),
+      el("label", { className: "flueben", style: "flex:1 1 100%", title: "Sæt kun flueben, hvis kunden skriftligt har bedt om koden med det samme og accepteret, at fortrydelsesretten bortfalder. Mailen bekræfter det så." },
+        el("input", { type: "checkbox", name: "samtykke", value: "ja" }),
+        el("span", null, "Kunden har bedt om koden med det samme (fortrydelsesretten bortfalder)")),
       el("button", null, "Opret og send licens"));
     ny.onsubmit = ev => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ny));
-      adminGoer({ handling: "opret_licens", id, dage: +d.dage, max: +d.max, note: d.note }, id);
+      adminGoer({ handling: "opret_licens", id, dage: +d.dage, max: +d.max, note: d.note, samtykke: d.samtykke === "ja" }, id);
     };
 
     const licenser = svar.licenser.map(l => {
